@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aitakatta.ts — Visual Studio Code</title>
+<style>
+  :root {
+    --bg: #1e1e1e; --sidebar: #252526; --activity: #333333; --title: #3c3c3c;
+    --tab-active: #1e1e1e; --tab-inactive: #2d2d2d; --border: #2b2b2b;
+    --status: #007acc; --fg: #d4d4d4; --muted: #858585; --lineno: #6e7681;
+    --kw: #569cd6; --ctrl: #c586c0; --str: #ce9178; --type: #4ec9b0;
+    --fn: #dcdcaa; --var: #9cdcfe; --num: #b5cea8; --cmt: #6a9955; --punc: #d4d4d4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; }
+  body {
+    font-family: -apple-system, "Segoe UI", Ubuntu, sans-serif; color: var(--fg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .window {
+    width: min(1100px, 96vw); height: min(680px, 92vh); background: var(--bg);
+    display: grid; grid-template-rows: 30px 1fr 22px; border-radius: 10px;
+    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 1px solid #000;
+  }
+  /* Title bar */
+  .titlebar {
+    background: var(--title); display: flex; align-items: center; font-size: 12px;
+    color: #ccc; position: relative; user-select: none;
+  }
+  .dots { display: flex; gap: 8px; padding: 0 12px; }
+  .dots span { width: 12px; height: 12px; border-radius: 50%; }
+  .dots span:nth-child(1) { background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+  .menu { display: flex; gap: 14px; margin-left: 6px; }
+  .titlebar .center { position: absolute; left: 50%; transform: translateX(-50%); }
+  /* Main */
+  .main { display: grid; grid-template-columns: 48px 220px 1fr; min-height: 0; }
+  .activity { background: var(--activity); display: flex; flex-direction: column; align-items: center; padding-top: 6px; gap: 4px; }
+  .activity div { width: 48px; height: 44px; display: grid; place-items: center; opacity: .5; }
+  .activity div.on { opacity: 1; border-left: 2px solid #fff; }
+  .activity svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.5; }
+  .sidebar { background: var(--sidebar); font-size: 13px; overflow: hidden; }
+  .sidebar h4 { font-size: 11px; font-weight: 400; letter-spacing: .5px; padding: 10px 20px; color: #bbb; }
+  .sidebar .folder { padding: 3px 12px; font-weight: 600; font-size: 11px; }
+  .sidebar .file { padding: 3px 12px 3px 30px; display: flex; align-items: center; gap: 6px; color: #ccc; }
+  .sidebar .file.on { background: #37373d; color: #fff; }
+  .ts-icon { font-size: 9px; font-weight: 700; color: #3178c6; background: #fff0; border: 1px solid #3178c6; border-radius: 2px; padding: 0 2px; }
+  .md-icon { font-size: 9px; color: #519aba; }
+  /* Editor */
+  .editor-area { display: grid; grid-template-rows: 35px 22px 1fr auto; min-width: 0; min-height: 0; }
+  .tabs { background: var(--tab-inactive); display: flex; }
+  .tab { background: var(--tab-active); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; border-top: 1px solid var(--status); }
+  .tab .close { color: #999; font-size: 14px; margin-left: 6px; }
+  .tab .dirty { width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-left: 6px; display: none; }
+  .tab.editing .dirty { display: inline-block; } .tab.editing .close { display: none; }
+  .breadcrumb { font-size: 12px; color: #a9a9a9; padding: 2px 16px; background: var(--bg); }
+  .code-wrap { overflow: auto; position: relative; font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace; font-size: 14px; line-height: 21px; padding-top: 6px; }
+  .code { display: grid; grid-template-columns: 56px 1fr; }
+  .gutter { text-align: right; padding-right: 22px; color: var(--lineno); user-select: none; }
+  .gutter .cur { color: #c6c6c6; }
+  pre { white-space: pre; font: inherit; }
+  .line-hl { position: absolute; left: 0; right: 0; height: 21px; border-top: 1px solid #282828; border-bottom: 1px solid #282828; pointer-events: none; }
+  .caret { display: inline-block; width: 2px; height: 18px; background: #aeafad; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  .typing .caret { animation: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .kw { color: var(--kw); } .ctrl { color: var(--ctrl); } .str { color: var(--str); }
+  .type { color: var(--type); } .fn { color: var(--fn); } .var { color: var(--var); }
+  .num { color: var(--num); } .cmt { color: var(--cmt); font-style: italic; } .p { color: var(--punc); }
+  /* Terminal */
+  .panel { border-top: 1px solid #414141; background: var(--bg); height: 0; overflow: hidden; transition: height .3s; }
+  .panel.open { height: 190px; }
+  .panel-tabs { display: flex; gap: 20px; font-size: 11px; padding: 6px 16px; color: #999; letter-spacing: .4px; }
+  .panel-tabs .on { color: #e7e7e7; border-bottom: 1px solid #e7e7e7; padding-bottom: 3px; }
+  .term { font-family: Consolas, monospace; font-size: 13px; padding: 4px 16px; height: 155px; overflow: auto; line-height: 19px; }
+  .term .prompt { color: #23d18b; } .term .path { color: #3b8eea; } .term .out { color: #e5e5e5; }
+  /* Status bar */
+  .statusbar { background: var(--status); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
+  .statusbar div { display: flex; gap: 16px; }
+  /* Controls & lyric editor */
+  .controls { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; }
+  button { background: #0e639c; color: #fff; border: 0; padding: 6px 12px; font-size: 12px; border-radius: 3px; cursor: pointer; }
+  button:hover { background: #1177bb; } button.sec { background: #3a3d41; } button.sec:hover { background: #45494e; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal .box { background: #252526; border: 1px solid #454545; width: min(560px, 92vw); padding: 16px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
+  .modal p { font-size: 12px; color: #aaa; }
+  textarea { width: 100%; height: 240px; background: #1e1e1e; color: var(--fg); border: 1px solid #3c3c3c; font: 13px Consolas, monospace; padding: 8px; resize: vertical; outline: none; }
+  textarea:focus { border-color: #007fd4; }
+  .modal .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  .modal label { font-size: 12px; color: #ccc; margin-right: auto; }
+  .modal input { width: 60px; background: #3c3c3c; border: 0; color: #fff; padding: 4px; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button id="btnEdit" class="sec">✎ Edit Lirik</button>
+  <button id="btnReplay">▶ Replay</button>
+</div>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span></div>
+    <div class="center">aitakatta.ts — jkt48-songs — Visual Studio Code</div>
+  </div>
+
+  <div class="main">
+    <div class="activity">
+      <div class="on"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></div>
+      <div><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div>
+      <div><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 5-12 3-12 7"/></svg></div>
+      <div><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></div>
+      <div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+    </div>
+
+    <div class="sidebar">
+      <h4>EXPLORER</h4>
+      <div class="folder">⌄ JKT48-SONGS</div>
+      <div class="file" style="padding-left:20px">› src</div>
+      <div class="file on"><span class="ts-icon">TS</span> aitakatta.ts</div>
+      <div class="file"><span class="ts-icon">TS</span> index.ts</div>
+      <div class="file"><span class="md-icon">ⓘ</span> README.md</div>
+      <div class="file"><span style="color:#cbcb41;font-size:10px">{}</span> package.json</div>
+    </div>
+
+    <div class="editor-area">
+      <div class="tabs"><div class="tab" id="tab"><span class="ts-icon">TS</span> aitakatta.ts <span class="dirty"></span><span class="close">×</span></div></div>
+      <div class="breadcrumb">src › <span class="ts-icon" style="font-size:8px">TS</span> aitakatta.ts</div>
+      <div class="code-wrap" id="wrap">
+        <div class="line-hl" id="lineHl"></div>
+        <div class="code">
+          <div class="gutter" id="gutter"></div>
+          <pre id="code"></pre>
+        </div>
+      </div>
+      <div class="panel" id="panel">
+        <div class="panel-tabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span></div>
+        <div class="term" id="term"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div><span>⎇ main</span><span>⊗ 0 ⚠ 0</span></div>
+    <div><span id="pos">Ln 1, Col 1</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>{ } TypeScript</span><span>🔔</span></div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <strong style="font-size:13px">Lirik (satu baris = satu baris lirik)</strong>
+    <p>Tempel lirik kamu di sini. Disimpan di browser (localStorage).</p>
+    <textarea id="lyricsInput" spellcheck="false"></textarea>
+    <div class="row">
+      <label>Kecepatan (ms/karakter): <input id="speedInput" type="number" min="5" max="200"></label>
+      <button class="sec" id="btnCancel">Batal</button>
+      <button id="btnSave">Simpan & Play</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ *  LIRIK — ganti isi array ini dengan lirikmu (atau pakai tombol
+ *  "Edit Lirik" di pojok kanan atas, tersimpan di localStorage).
+ * ============================================================ */
+const DEFAULT_LYRICS = [
+  "Baris lirik pertama",
+  "Baris lirik kedua",
+  "Baris lirik ketiga",
+  "Baris lirik keempat",
+];
+
+const STORAGE_KEY = "aitakatta-lyrics";
+const SPEED_KEY = "aitakatta-speed";
+
+let lyrics = loadLyrics();
+let speed = Number(localStorage.getItem(SPEED_KEY)) || 35;
+let runId = 0;
+
+function loadLyrics() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (_) {}
+  return DEFAULT_LYRICS;
+}
+
+/* ---------- Build the TypeScript "source" as highlighted tokens ---------- */
+// Each token: [text, cssClass]. "\n" tokens break lines.
+function esc(s) { return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"'); }
+
+function buildTokens(lines) {
+  const T = [];
+  const t = (text, cls = "p") => T.push([text, cls]);
+  const nl = () => t("\n");
+
+  t("// aitakatta.ts — 会いたかった", "cmt"); nl();
+  t("// Dari hatiku terbuka, kukatakan 💙", "cmt"); nl(); nl();
+
+  t("type", "kw"); t(" "); t("Perasaan", "type"); t(" = "); t('"jujur"', "str"); t(" | "); t('"suka"', "str"); t(";"); nl(); nl();
+
+  t("interface", "kw"); t(" "); t("Lagu", "type"); t(" {"); nl();
+  t("  "); t("judul", "var"); t(": "); t("string", "type"); t(";"); nl();
+  t("  "); t("perasaan", "var"); t(": "); t("Perasaan", "type"); t(";"); nl();
+  t("  "); t("lirik", "var"); t(": "); t("string", "type"); t("[];"); nl();
+  t("}"); nl(); nl();
+
+  t("const", "kw"); t(" "); t("aitakatta", "var"); t(": "); t("Lagu", "type"); t(" = {"); nl();
+  t("  "); t("judul", "var"); t(": "); t('"Aitakatta"', "str"); t(","); nl();
+  t("  "); t("perasaan", "var"); t(": "); t('"jujur"', "str"); t(","); nl();
+  t("  "); t("lirik", "var"); t(": ["); nl();
+  lines.forEach((line) => {
+    t("    "); t('"' + esc(line) + '"', "str"); t(","); nl();
+  });
+  t("  ],"); nl();
+  t("};"); nl(); nl();
+
+  t("async", "kw"); t(" "); t("function", "kw"); t(" "); t("nyanyi", "fn"); t("("); t("lagu", "var"); t(": "); t("Lagu", "type"); t("): "); t("Promise", "type"); t("<"); t("void", "type"); t("> {"); nl();
+  t("  "); t("for", "ctrl"); t(" ("); t("const", "kw"); t(" "); t("baris", "var"); t(" "); t("of", "ctrl"); t(" "); t("lagu", "var"); t("."); t("lirik", "var"); t(") {"); nl();
+  t("    "); t("console", "var"); t("."); t("log", "fn"); t("("); t("baris", "var"); t(");"); nl();
+  t("    "); t("await", "ctrl"); t(" "); t("new", "kw"); t(" "); t("Promise", "type"); t("(("); t("r", "var"); t(") => "); t("setTimeout", "fn"); t("("); t("r", "var"); t(", "); t("800", "num"); t("));"); nl();
+  t("  }"); nl();
+  t("}"); nl(); nl();
+  t("nyanyi", "fn"); t("("); t("aitakatta", "var"); t(");"); nl();
+  return T;
+}
+
+/* ---------- DOM refs ---------- */
+const codeEl = document.getElementById("code");
+const gutterEl = document.getElementById("gutter");
+const wrapEl = document.getElementById("wrap");
+const lineHl = document.getElementById("lineHl");
+const posEl = document.getElementById("pos");
+const tabEl = document.getElementById("tab");
+const panelEl = document.getElementById("panel");
+const termEl = document.getElementById("term");
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function updateGutter(lineCount) {
+  let html = "";
+  for (let i = 1; i <= lineCount; i++) html += `<div${i === lineCount ? ' class="cur"' : ""}>${i}</div>`;
+  gutterEl.innerHTML = html;
+  lineHl.style.top = 6 + (lineCount - 1) * 21 + "px";
+}
+
+/* ---------- Typing engine ---------- */
+async function play() {
+  const myRun = ++runId;
+  codeEl.innerHTML = "";
+  termEl.innerHTML = "";
+  panelEl.classList.remove("open");
+  tabEl.classList.add("editing");
+
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  codeEl.appendChild(caret);
+  codeEl.classList.add("typing");
+
+  let line = 1, col = 1;
+  updateGutter(line);
+
+  for (const [text, cls] of buildTokens(lyrics)) {
+    if (text === "\n") {
+      if (myRun !== runId) return;
+      codeEl.insertBefore(document.createTextNode("\n"), caret);
+      line++; col = 1;
+      updateGutter(line);
+      posEl.textContent = `Ln ${line}, Col ${col}`;
+      wrapEl.scrollTop = wrapEl.scrollHeight;
+      await sleep(speed * 3);
+      continue;
+    }
+    const span = document.createElement("span");
+    span.className = cls;
+    codeEl.insertBefore(span, caret);
+
+    // Leading indentation appears instantly (like auto-indent)
+    const indent = text.match(/^ */)[0];
+    span.textContent = indent;
+    col += indent.length;
+
+    for (const ch of text.slice(indent.length)) {
+      if (myRun !== runId) return;
+      span.textContent += ch;
+      col++;
+      posEl.textContent = `Ln ${line}, Col ${col}`;
+      // small human-like jitter
+      await sleep(speed + Math.random() * speed * 0.8 + (ch === " " ? speed * 0.5 : 0));
+    }
+  }
+
+  codeEl.classList.remove("typing");
+  await sleep(600);
+  if (myRun !== runId) return;
+  tabEl.classList.remove("editing"); // "saved" (Ctrl+S)
+  await sleep(500);
+  await runTerminal(myRun);
+}
+
+/* ---------- Fake terminal run ---------- */
+async function runTerminal(myRun) {
+  panelEl.classList.add("open");
+  const prompt = '<span class="prompt">➜</span> <span class="path">jkt48-songs</span> ';
+  const row = document.createElement("div");
+  row.innerHTML = prompt;
+  termEl.appendChild(row);
+  await sleep(400);
+  for (const ch of "npx ts-node src/aitakatta.ts") {
+    if (myRun !== runId) return;
+    row.innerHTML += ch;
+    await sleep(45);
+  }
+  await sleep(500);
+  for (const l of lyrics) {
+    if (myRun !== runId) return;
+    const out = document.createElement("div");
+    out.className = "out";
+    out.textContent = l;
+    termEl.appendChild(out);
+    termEl.scrollTop = termEl.scrollHeight;
+    await sleep(800);
+  }
+  const end = document.createElement("div");
+  end.innerHTML = prompt + '<span class="caret"></span>';
+  termEl.appendChild(end);
+  termEl.scrollTop = termEl.scrollHeight;
+}
+
+/* ---------- Lyric editor modal ---------- */
+const modal = document.getElementById("modal");
+const lyricsInput = document.getElementById("lyricsInput");
+const speedInput = document.getElementById("speedInput");
+
+document.getElementById("btnEdit").onclick = () => {
+  lyricsInput.value = lyrics.join("\n");
+  speedInput.value = speed;
+  modal.classList.add("open");
+  lyricsInput.focus();
+};
+document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
+document.getElementById("btnSave").onclick = () => {
+  const lines = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  lyrics = lines.length ? lines : DEFAULT_LYRICS;
+  speed = Math.min(200, Math.max(5, Number(speedInput.value) || 35));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lyrics));
+  localStorage.setItem(SPEED_KEY, String(speed));
+  modal.classList.remove("open");
+  play();
+};
+document.getElementById("btnReplay").onclick = play;
+
+play();
+</script>
+</body>
+</html>
