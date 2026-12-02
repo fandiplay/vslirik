@@ -3,356 +3,313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>aitakatta.ts — Visual Studio Code</title>
+<title>aitakatta.ts</title>
 <style>
   :root {
-    --bg: #1e1e1e; --sidebar: #252526; --activity: #333333; --title: #3c3c3c;
-    --tab-active: #1e1e1e; --tab-inactive: #2d2d2d; --border: #2b2b2b;
-    --status: #007acc; --fg: #d4d4d4; --muted: #858585; --lineno: #6e7681;
-    --kw: #569cd6; --ctrl: #c586c0; --str: #ce9178; --type: #4ec9b0;
-    --fn: #dcdcaa; --var: #9cdcfe; --num: #b5cea8; --cmt: #6a9955; --punc: #d4d4d4;
+    --kw: #c792ea; --fn: #6cb6ff; --obj: #f47f8f; --method: #5fb3e8;
+    --punc: #c8ccd4; --cmt: #5c6773; --type: #4ec9b0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #111; }
-  body {
-    font-family: -apple-system, "Segoe UI", Ubuntu, sans-serif; color: var(--fg);
-    display: flex; align-items: center; justify-content: center;
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: -apple-system, "Segoe UI", sans-serif; }
+
+  /* ---------- Stage (full screen or 9:16) ---------- */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    background: radial-gradient(ellipse at 55% 45%, #0d1626 0%, #070a10 55%, #000 100%);
+    perspective: 1400px; perspective-origin: 50% 45%;
   }
-  .window {
-    width: min(1100px, 96vw); height: min(680px, 92vh); background: var(--bg);
-    display: grid; grid-template-rows: 30px 1fr 22px; border-radius: 10px;
-    overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); border: 1px solid #000;
+  body.vertical .stage { width: min(100vw, calc(100vh * 9 / 16)); }
+
+  .camera {
+    position: absolute; left: 50%; top: 46%;
+    transform-style: preserve-3d; transform-origin: 0 0; will-change: transform;
   }
-  /* Title bar */
-  .titlebar {
-    background: var(--title); display: flex; align-items: center; font-size: 12px;
-    color: #ccc; position: relative; user-select: none;
+
+  /* ---------- Editor plane ---------- */
+  .plane {
+    position: relative; width: 2600px; padding: 40px 0 160px;
+    background: linear-gradient(180deg, rgba(22,27,38,.92), rgba(13,17,25,.9) 40%, rgba(10,13,20,.0));
+    border-top: 1px solid rgba(255,255,255,.06);
+    -webkit-box-reflect: below -120px linear-gradient(transparent 55%, rgba(255,255,255,.18));
   }
-  .dots { display: flex; gap: 8px; padding: 0 12px; }
-  .dots span { width: 12px; height: 12px; border-radius: 50%; }
-  .dots span:nth-child(1) { background: #ff5f57; }
-  .dots span:nth-child(2) { background: #febc2e; }
-  .dots span:nth-child(3) { background: #28c840; }
-  .menu { display: flex; gap: 14px; margin-left: 6px; }
-  .titlebar .center { position: absolute; left: 50%; transform: translateX(-50%); }
-  /* Main */
-  .main { display: grid; grid-template-columns: 48px 220px 1fr; min-height: 0; }
-  .activity { background: var(--activity); display: flex; flex-direction: column; align-items: center; padding-top: 6px; gap: 4px; }
-  .activity div { width: 48px; height: 44px; display: grid; place-items: center; opacity: .5; }
-  .activity div.on { opacity: 1; border-left: 2px solid #fff; }
-  .activity svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.5; }
-  .sidebar { background: var(--sidebar); font-size: 13px; overflow: hidden; }
-  .sidebar h4 { font-size: 11px; font-weight: 400; letter-spacing: .5px; padding: 10px 20px; color: #bbb; }
-  .sidebar .folder { padding: 3px 12px; font-weight: 600; font-size: 11px; }
-  .sidebar .file { padding: 3px 12px 3px 30px; display: flex; align-items: center; gap: 6px; color: #ccc; }
-  .sidebar .file.on { background: #37373d; color: #fff; }
-  .ts-icon { font-size: 9px; font-weight: 700; color: #3178c6; background: #fff0; border: 1px solid #3178c6; border-radius: 2px; padding: 0 2px; }
-  .md-icon { font-size: 9px; color: #519aba; }
-  /* Editor */
-  .editor-area { display: grid; grid-template-rows: 35px 22px 1fr auto; min-width: 0; min-height: 0; }
-  .tabs { background: var(--tab-inactive); display: flex; }
-  .tab { background: var(--tab-active); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 13px; border-top: 1px solid var(--status); }
-  .tab .close { color: #999; font-size: 14px; margin-left: 6px; }
-  .tab .dirty { width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-left: 6px; display: none; }
-  .tab.editing .dirty { display: inline-block; } .tab.editing .close { display: none; }
-  .breadcrumb { font-size: 12px; color: #a9a9a9; padding: 2px 16px; background: var(--bg); }
-  .code-wrap { overflow: auto; position: relative; font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace; font-size: 14px; line-height: 21px; padding-top: 6px; }
-  .code { display: grid; grid-template-columns: 56px 1fr; }
-  .gutter { text-align: right; padding-right: 22px; color: var(--lineno); user-select: none; }
-  .gutter .cur { color: #c6c6c6; }
-  pre { white-space: pre; font: inherit; }
-  .line-hl { position: absolute; left: 0; right: 0; height: 21px; border-top: 1px solid #282828; border-bottom: 1px solid #282828; pointer-events: none; }
-  .caret { display: inline-block; width: 2px; height: 18px; background: #aeafad; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  .titlebar { color: #5d6675; font-size: 26px; text-align: right; padding: 0 1200px 26px 0; letter-spacing: .3px; }
+  .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,.05); padding-left: 40px; }
+  .tab { display: flex; align-items: center; gap: 14px; color: #8a93a3; font-size: 28px; padding: 16px 26px; background: rgba(255,255,255,.03); border-top: 2px solid #3b82f6; }
+  .tab .x { color: #555e6c; margin-left: 14px; }
+  .ts { font: 700 17px/1 sans-serif; color: #cfe3ff; background: #3178c6; padding: 4px 6px; border-radius: 3px; }
+  .crumb { color: #8a93a3; font-size: 26px; padding: 16px 40px 34px; display: flex; gap: 14px; align-items: center; }
+  .crumb .f { color: var(--kw); font-style: italic; }
+  .crumb .fname { color: var(--fn); }
+
+  .code { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace; font-size: 66px; line-height: 104px; }
+  .line {
+    position: relative; white-space: pre; padding-left: 150px; min-height: 104px;
+    transition: filter .7s ease, opacity .7s ease, background .4s ease;
+  }
+  .line::before {
+    content: attr(data-n); position: absolute; left: 0; width: 100px; text-align: right;
+    color: #3a4250; font-size: 40px;
+  }
+  .line.active { background: rgba(255,255,255,.035); box-shadow: inset 0 1px rgba(255,255,255,.05), inset 0 -1px rgba(255,255,255,.05); }
+  .line.active::before { color: #8a93a3; }
+  .line span { text-shadow: 0 0 18px currentColor; }
+  .line .cmt { text-shadow: none; }
+
+  .kw { color: var(--kw); } .fn { color: var(--fn); } .obj { color: var(--obj); }
+  .method { color: var(--method); } .p { color: var(--punc); } .cmt { color: var(--cmt); font-style: italic; }
+  .type { color: var(--type); }
+
+  .caret {
+    display: inline-block; width: 6px; height: 78px; margin-left: 2px; vertical-align: -14px;
+    background: #fff; border-radius: 2px; box-shadow: 0 0 14px #fff, 0 0 40px rgba(160,200,255,.8);
+    animation: blink 1s steps(1) infinite;
+  }
   .typing .caret { animation: none; }
   @keyframes blink { 50% { opacity: 0; } }
-  .kw { color: var(--kw); } .ctrl { color: var(--ctrl); } .str { color: var(--str); }
-  .type { color: var(--type); } .fn { color: var(--fn); } .var { color: var(--var); }
-  .num { color: var(--num); } .cmt { color: var(--cmt); font-style: italic; } .p { color: var(--punc); }
-  /* Terminal */
-  .panel { border-top: 1px solid #414141; background: var(--bg); height: 0; overflow: hidden; transition: height .3s; }
-  .panel.open { height: 190px; }
-  .panel-tabs { display: flex; gap: 20px; font-size: 11px; padding: 6px 16px; color: #999; letter-spacing: .4px; }
-  .panel-tabs .on { color: #e7e7e7; border-bottom: 1px solid #e7e7e7; padding-bottom: 3px; }
-  .term { font-family: Consolas, monospace; font-size: 13px; padding: 4px 16px; height: 155px; overflow: auto; line-height: 19px; }
-  .term .prompt { color: #23d18b; } .term .path { color: #3b8eea; } .term .out { color: #e5e5e5; }
-  /* Status bar */
-  .statusbar { background: var(--status); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; }
-  .statusbar div { display: flex; gap: 16px; }
-  /* Controls & lyric editor */
-  .controls { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; }
-  button { background: #0e639c; color: #fff; border: 0; padding: 6px 12px; font-size: 12px; border-radius: 3px; cursor: pointer; }
-  button:hover { background: #1177bb; } button.sec { background: #3a3d41; } button.sec:hover { background: #45494e; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; }
+
+  /* ---------- Cinematic overlays ---------- */
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 35%, rgba(0,0,0,.55) 70%, #000 100%); }
+  .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain .5s steps(4) infinite; }
+  @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} }
+  .glow { position: absolute; width: 60%; height: 50%; left: 30%; top: 20%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); filter: blur(30px); }
+  .fade { position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity 1.4s ease; }
+  .fade.out { opacity: 0; }
+
+  /* ---------- UI ---------- */
+  .ui { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10; transition: opacity .3s; }
+  body.hide-ui .ui { opacity: 0; pointer-events: none; }
+  button { background: rgba(255,255,255,.08); color: #ddd; border: 1px solid rgba(255,255,255,.12); padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(6px); }
+  button:hover { background: rgba(255,255,255,.16); }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #444; font-size: 11px; z-index: 10; }
+  body.hide-ui .hint { opacity: 0; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 20; }
   .modal.open { display: flex; }
-  .modal .box { background: #252526; border: 1px solid #454545; width: min(560px, 92vw); padding: 16px; border-radius: 6px; display: flex; flex-direction: column; gap: 10px; }
-  .modal p { font-size: 12px; color: #aaa; }
-  textarea { width: 100%; height: 240px; background: #1e1e1e; color: var(--fg); border: 1px solid #3c3c3c; font: 13px Consolas, monospace; padding: 8px; resize: vertical; outline: none; }
-  textarea:focus { border-color: #007fd4; }
-  .modal .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
-  .modal label { font-size: 12px; color: #ccc; margin-right: auto; }
-  .modal input { width: 60px; background: #3c3c3c; border: 0; color: #fff; padding: 4px; }
+  .box { background: #161b24; border: 1px solid #2a3140; width: min(560px, 92vw); padding: 18px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; color: #ccc; }
+  .box strong { font-size: 14px; color: #fff; } .box p { font-size: 12px; color: #889; }
+  textarea { width: 100%; height: 240px; background: #0d1117; color: #ddd; border: 1px solid #2a3140; border-radius: 6px; font: 13px Consolas, monospace; padding: 10px; resize: vertical; outline: none; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .row label { font-size: 12px; margin-right: auto; }
+  .row input { width: 64px; background: #0d1117; border: 1px solid #2a3140; color: #fff; padding: 4px 6px; border-radius: 4px; }
 </style>
 </head>
 <body>
 
-<div class="controls">
-  <button id="btnEdit" class="sec">✎ Edit Lirik</button>
-  <button id="btnReplay">▶ Replay</button>
+<div class="stage" id="stage">
+  <div class="glow"></div>
+  <div class="camera" id="camera">
+    <div class="plane" id="plane">
+      <div class="titlebar">aitakatta.ts — JKT48</div>
+      <div class="tabs"><div class="tab"><span class="ts">TS</span> aitakatta.ts <span class="x">×</span></div></div>
+      <div class="crumb">src › aitakatta.ts › <span class="f">ƒ</span> <span class="fname">aitakatta</span></div>
+      <div class="code" id="code"></div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="fade" id="fade"></div>
 </div>
 
-<div class="window">
-  <div class="titlebar">
-    <div class="dots"><span></span><span></span><span></span></div>
-    <div class="menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span></div>
-    <div class="center">aitakatta.ts — jkt48-songs — Visual Studio Code</div>
-  </div>
-
-  <div class="main">
-    <div class="activity">
-      <div class="on"><svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></div>
-      <div><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div>
-      <div><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 5-12 3-12 7"/></svg></div>
-      <div><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></div>
-      <div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-    </div>
-
-    <div class="sidebar">
-      <h4>EXPLORER</h4>
-      <div class="folder">⌄ JKT48-SONGS</div>
-      <div class="file" style="padding-left:20px">› src</div>
-      <div class="file on"><span class="ts-icon">TS</span> aitakatta.ts</div>
-      <div class="file"><span class="ts-icon">TS</span> index.ts</div>
-      <div class="file"><span class="md-icon">ⓘ</span> README.md</div>
-      <div class="file"><span style="color:#cbcb41;font-size:10px">{}</span> package.json</div>
-    </div>
-
-    <div class="editor-area">
-      <div class="tabs"><div class="tab" id="tab"><span class="ts-icon">TS</span> aitakatta.ts <span class="dirty"></span><span class="close">×</span></div></div>
-      <div class="breadcrumb">src › <span class="ts-icon" style="font-size:8px">TS</span> aitakatta.ts</div>
-      <div class="code-wrap" id="wrap">
-        <div class="line-hl" id="lineHl"></div>
-        <div class="code">
-          <div class="gutter" id="gutter"></div>
-          <pre id="code"></pre>
-        </div>
-      </div>
-      <div class="panel" id="panel">
-        <div class="panel-tabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span></div>
-        <div class="term" id="term"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="statusbar">
-    <div><span>⎇ main</span><span>⊗ 0 ⚠ 0</span></div>
-    <div><span id="pos">Ln 1, Col 1</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>{ } TypeScript</span><span>🔔</span></div>
-  </div>
+<div class="ui">
+  <button id="btnEdit">✎ Lirik</button>
+  <button id="btnRatio">⇅ 9:16</button>
+  <button id="btnHide">◐ Hide UI</button>
+  <button id="btnPlay" class="primary">▶ Play</button>
 </div>
+<div class="hint">Space: play · E: edit lirik · V: 9:16 · H: hide UI — rekam pakai screen recorder</div>
 
 <div class="modal" id="modal">
   <div class="box">
-    <strong style="font-size:13px">Lirik (satu baris = satu baris lirik)</strong>
-    <p>Tempel lirik kamu di sini. Disimpan di browser (localStorage).</p>
+    <strong>Lirik</strong>
+    <p>Satu baris = satu baris lirik. Tiap baris jadi <code>hati.ungkap("…")</code> di dalam function. Disimpan di browser.</p>
     <textarea id="lyricsInput" spellcheck="false"></textarea>
     <div class="row">
-      <label>Kecepatan (ms/karakter): <input id="speedInput" type="number" min="5" max="200"></label>
-      <button class="sec" id="btnCancel">Batal</button>
-      <button id="btnSave">Simpan & Play</button>
+      <label>Kecepatan ketik (ms/huruf) <input id="speedInput" type="number" min="10" max="300"></label>
+      <button id="btnCancel">Batal</button>
+      <button id="btnSave" class="primary">Simpan & Play</button>
     </div>
   </div>
 </div>
 
 <script>
-/* ============================================================
- *  LIRIK — ganti isi array ini dengan lirikmu (atau pakai tombol
- *  "Edit Lirik" di pojok kanan atas, tersimpan di localStorage).
- * ============================================================ */
+/* =========================================================
+ *  LIRIK — isi array ini dengan lirikmu, atau pakai tombol
+ *  "✎ Lirik" (tersimpan di localStorage).
+ * ========================================================= */
 const DEFAULT_LYRICS = [
-  "Baris lirik pertama",
-  "Baris lirik kedua",
-  "Baris lirik ketiga",
-  "Baris lirik keempat",
+  "baris lirik pertama",
+  "baris lirik kedua",
+  "baris lirik ketiga",
+  "baris lirik keempat",
 ];
 
-const STORAGE_KEY = "aitakatta-lyrics";
-const SPEED_KEY = "aitakatta-speed";
+// Warna string bergantian per baris (oranye, hijau, pink, cyan)
+const STRING_COLORS = ["#f0b75a", "#8bd17c", "#f29ad8", "#7fd6e8"];
 
-let lyrics = loadLyrics();
-let speed = Number(localStorage.getItem(SPEED_KEY)) || 35;
+const KEY_LYRICS = "aitakatta-cine-lyrics", KEY_SPEED = "aitakatta-cine-speed";
+let lyrics = load();
+let speed = Number(localStorage.getItem(KEY_SPEED)) || 70;
 let runId = 0;
 
-function loadLyrics() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved) && saved.length) return saved;
-  } catch (_) {}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY_LYRICS)); if (Array.isArray(s) && s.length) return s; } catch (_) {}
   return DEFAULT_LYRICS;
 }
 
-/* ---------- Build the TypeScript "source" as highlighted tokens ---------- */
-// Each token: [text, cssClass]. "\n" tokens break lines.
-function esc(s) { return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"'); }
-
-function buildTokens(lines) {
-  const T = [];
-  const t = (text, cls = "p") => T.push([text, cls]);
-  const nl = () => t("\n");
-
-  t("// aitakatta.ts — 会いたかった", "cmt"); nl();
-  t("// Dari hatiku terbuka, kukatakan 💙", "cmt"); nl(); nl();
-
-  t("type", "kw"); t(" "); t("Perasaan", "type"); t(" = "); t('"jujur"', "str"); t(" | "); t('"suka"', "str"); t(";"); nl(); nl();
-
-  t("interface", "kw"); t(" "); t("Lagu", "type"); t(" {"); nl();
-  t("  "); t("judul", "var"); t(": "); t("string", "type"); t(";"); nl();
-  t("  "); t("perasaan", "var"); t(": "); t("Perasaan", "type"); t(";"); nl();
-  t("  "); t("lirik", "var"); t(": "); t("string", "type"); t("[];"); nl();
-  t("}"); nl(); nl();
-
-  t("const", "kw"); t(" "); t("aitakatta", "var"); t(": "); t("Lagu", "type"); t(" = {"); nl();
-  t("  "); t("judul", "var"); t(": "); t('"Aitakatta"', "str"); t(","); nl();
-  t("  "); t("perasaan", "var"); t(": "); t('"jujur"', "str"); t(","); nl();
-  t("  "); t("lirik", "var"); t(": ["); nl();
-  lines.forEach((line) => {
-    t("    "); t('"' + esc(line) + '"', "str"); t(","); nl();
+/* ---------- Kode yang akan diketik: array baris, tiap baris = token [teks, kelas, warna?] ---------- */
+function buildScript(lines) {
+  const L = [];
+  L.push([["// aitakatta.ts — dari hati, terbuka", "cmt"]]);
+  L.push([]);
+  L.push([["export ", "kw"], ["async ", "kw"], ["function ", "kw"], ["aitakatta", "fn"], ["(", "p"],
+          ["hati", "obj"], [": ", "p"], ["Hati", "type"], [") {", "p"]]);
+  lines.forEach((text, i) => {
+    const safe = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    L.push([["  ", "p"], ["hati", "obj"], [".", "p"], ["ungkap", "method"], ["(", "p"],
+            ['"' + safe + '"', "str", STRING_COLORS[i % STRING_COLORS.length]], [");", "p"]], );
   });
-  t("  ],"); nl();
-  t("};"); nl(); nl();
-
-  t("async", "kw"); t(" "); t("function", "kw"); t(" "); t("nyanyi", "fn"); t("("); t("lagu", "var"); t(": "); t("Lagu", "type"); t("): "); t("Promise", "type"); t("<"); t("void", "type"); t("> {"); nl();
-  t("  "); t("for", "ctrl"); t(" ("); t("const", "kw"); t(" "); t("baris", "var"); t(" "); t("of", "ctrl"); t(" "); t("lagu", "var"); t("."); t("lirik", "var"); t(") {"); nl();
-  t("    "); t("console", "var"); t("."); t("log", "fn"); t("("); t("baris", "var"); t(");"); nl();
-  t("    "); t("await", "ctrl"); t(" "); t("new", "kw"); t(" "); t("Promise", "type"); t("(("); t("r", "var"); t(") => "); t("setTimeout", "fn"); t("("); t("r", "var"); t(", "); t("800", "num"); t("));"); nl();
-  t("  }"); nl();
-  t("}"); nl(); nl();
-  t("nyanyi", "fn"); t("("); t("aitakatta", "var"); t(");"); nl();
-  return T;
+  L.push([["}", "p"]]);
+  return L;
 }
 
-/* ---------- DOM refs ---------- */
+/* ---------- Kamera sinematik (lerp + drift) ---------- */
+const camera = document.getElementById("camera");
+const plane = document.getElementById("plane");
 const codeEl = document.getElementById("code");
-const gutterEl = document.getElementById("gutter");
-const wrapEl = document.getElementById("wrap");
-const lineHl = document.getElementById("lineHl");
-const posEl = document.getElementById("pos");
-const tabEl = document.getElementById("tab");
-const panelEl = document.getElementById("panel");
-const termEl = document.getElementById("term");
+const cam = { x: 900, y: 300, s: 0.55, rx: 24, ry: -26, rz: -7 };
+const target = { ...cam };
+let caret = null;
+let followCaret = true;
+
+function tick(t) {
+  if (followCaret && caret && caret.isConnected) {
+    // caret sedikit ke kiri dari tengah agar ada ruang untuk teks berikutnya
+    const stageW = document.getElementById("stage").clientWidth;
+    target.x = caret.offsetLeft + caret.offsetParent.offsetLeft - (stageW * 0.18) / cam.s;
+    target.y = caret.offsetTop + caret.offsetParent.offsetTop + 50;
+  }
+  const k = 0.055;
+  for (const key in cam) cam[key] += (target[key] - cam[key]) * k;
+  const time = t / 1000;
+  const drx = Math.sin(time * 0.35) * 1.6, dry = Math.cos(time * 0.27) * 2.2, drz = Math.sin(time * 0.21) * 0.8;
+  camera.style.transform =
+    `scale(${cam.s}) rotateX(${cam.rx + drx}deg) rotateY(${cam.ry + dry}deg) rotateZ(${cam.rz + drz}deg) translate3d(${-cam.x}px, ${-cam.y}px, 0)`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Depth of field: baris jauh dari baris aktif makin blur ---------- */
+function focusLine(idx) {
+  [...codeEl.children].forEach((el, i) => {
+    const d = Math.abs(i - idx);
+    el.style.filter = d === 0 ? "none" : `blur(${Math.min(8, d * 1.9 - 0.6)}px)`;
+    el.style.opacity = d === 0 ? 1 : Math.max(0.25, 0.85 - d * 0.14);
+    el.classList.toggle("active", d === 0);
+  });
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function updateGutter(lineCount) {
-  let html = "";
-  for (let i = 1; i <= lineCount; i++) html += `<div${i === lineCount ? ' class="cur"' : ""}>${i}</div>`;
-  gutterEl.innerHTML = html;
-  lineHl.style.top = 6 + (lineCount - 1) * 21 + "px";
-}
-
-/* ---------- Typing engine ---------- */
+/* ---------- Main sequence ---------- */
 async function play() {
-  const myRun = ++runId;
+  const my = ++runId;
+  const alive = () => my === runId;
+  const fade = document.getElementById("fade");
+
   codeEl.innerHTML = "";
-  termEl.innerHTML = "";
-  panelEl.classList.remove("open");
-  tabEl.classList.add("editing");
-
-  const caret = document.createElement("span");
-  caret.className = "caret";
-  codeEl.appendChild(caret);
   codeEl.classList.add("typing");
+  followCaret = true;
+  const zoom = Math.min(0.95, Math.max(0.5, document.getElementById("stage").clientWidth / 900));
+  Object.assign(target, { s: zoom, rx: 20, ry: -24, rz: -7 });
+  Object.assign(cam, { s: 0.6, rx: 30, ry: -34, rz: -10 });
+  fade.classList.remove("out");
+  await sleep(300); if (!alive()) return;
+  fade.classList.add("out");
 
-  let line = 1, col = 1;
-  updateGutter(line);
+  caret = document.createElement("span");
+  caret.className = "caret";
 
-  for (const [text, cls] of buildTokens(lyrics)) {
-    if (text === "\n") {
-      if (myRun !== runId) return;
-      codeEl.insertBefore(document.createTextNode("\n"), caret);
-      line++; col = 1;
-      updateGutter(line);
-      posEl.textContent = `Ln ${line}, Col ${col}`;
-      wrapEl.scrollTop = wrapEl.scrollHeight;
-      await sleep(speed * 3);
-      continue;
+  const script = buildScript(lyrics);
+  for (let li = 0; li < script.length; li++) {
+    const lineEl = document.createElement("div");
+    lineEl.className = "line";
+    lineEl.dataset.n = li + 1;
+    codeEl.appendChild(lineEl);
+    lineEl.appendChild(caret);
+    focusLine(li);
+    await sleep(li === 0 ? 900 : 380); if (!alive()) return;
+
+    for (const [text, cls, color] of script[li]) {
+      const span = document.createElement("span");
+      span.className = cls;
+      if (color) span.style.color = color;
+      lineEl.insertBefore(span, caret);
+      const indent = text.match(/^ */)[0];       // indentasi muncul instan (auto-indent)
+      span.textContent = indent;
+      for (const ch of text.slice(indent.length)) {
+        if (!alive()) return;
+        span.textContent += ch;
+        let d = speed * (0.6 + Math.random() * 0.9);
+        if (ch === " ") d += speed * 0.6;
+        if (ch === '"') d += speed * 1.5;
+        await sleep(d);
+      }
     }
-    const span = document.createElement("span");
-    span.className = cls;
-    codeEl.insertBefore(span, caret);
-
-    // Leading indentation appears instantly (like auto-indent)
-    const indent = text.match(/^ */)[0];
-    span.textContent = indent;
-    col += indent.length;
-
-    for (const ch of text.slice(indent.length)) {
-      if (myRun !== runId) return;
-      span.textContent += ch;
-      col++;
-      posEl.textContent = `Ln ${line}, Col ${col}`;
-      // small human-like jitter
-      await sleep(speed + Math.random() * speed * 0.8 + (ch === " " ? speed * 0.5 : 0));
-    }
+    // jeda setelah baris lirik agar terasa "dinyanyikan"
+    const isLyric = li >= 3 && li < script.length - 1;
+    codeEl.classList.remove("typing");
+    await sleep(isLyric ? 1100 : 500); if (!alive()) return;
+    codeEl.classList.add("typing");
   }
-
   codeEl.classList.remove("typing");
-  await sleep(600);
-  if (myRun !== runId) return;
-  tabEl.classList.remove("editing"); // "saved" (Ctrl+S)
-  await sleep(500);
-  await runTerminal(myRun);
+
+  // Outro: kamera mundur, tampilkan seluruh function
+  await sleep(1200); if (!alive()) return;
+  followCaret = false;
+  [...codeEl.children].forEach((el) => { el.style.filter = "none"; el.style.opacity = 1; el.classList.remove("active"); });
+  Object.assign(target, {
+    x: plane.offsetWidth * 0.32,
+    y: codeEl.offsetTop + codeEl.offsetHeight / 2,
+    s: Math.min(0.55, (window.innerHeight * 0.75) / (codeEl.offsetHeight + 300)),
+    rx: 14, ry: -16, rz: -4,
+  });
+  await sleep(6000); if (!alive()) return;
+  fade.classList.remove("out");
 }
 
-/* ---------- Fake terminal run ---------- */
-async function runTerminal(myRun) {
-  panelEl.classList.add("open");
-  const prompt = '<span class="prompt">➜</span> <span class="path">jkt48-songs</span> ';
-  const row = document.createElement("div");
-  row.innerHTML = prompt;
-  termEl.appendChild(row);
-  await sleep(400);
-  for (const ch of "npx ts-node src/aitakatta.ts") {
-    if (myRun !== runId) return;
-    row.innerHTML += ch;
-    await sleep(45);
-  }
-  await sleep(500);
-  for (const l of lyrics) {
-    if (myRun !== runId) return;
-    const out = document.createElement("div");
-    out.className = "out";
-    out.textContent = l;
-    termEl.appendChild(out);
-    termEl.scrollTop = termEl.scrollHeight;
-    await sleep(800);
-  }
-  const end = document.createElement("div");
-  end.innerHTML = prompt + '<span class="caret"></span>';
-  termEl.appendChild(end);
-  termEl.scrollTop = termEl.scrollHeight;
-}
-
-/* ---------- Lyric editor modal ---------- */
+/* ---------- UI ---------- */
 const modal = document.getElementById("modal");
 const lyricsInput = document.getElementById("lyricsInput");
 const speedInput = document.getElementById("speedInput");
+function openEditor() { lyricsInput.value = lyrics.join("\n"); speedInput.value = speed; modal.classList.add("open"); lyricsInput.focus(); }
 
-document.getElementById("btnEdit").onclick = () => {
-  lyricsInput.value = lyrics.join("\n");
-  speedInput.value = speed;
-  modal.classList.add("open");
-  lyricsInput.focus();
-};
+document.getElementById("btnEdit").onclick = openEditor;
 document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
 document.getElementById("btnSave").onclick = () => {
-  const lines = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
-  lyrics = lines.length ? lines : DEFAULT_LYRICS;
-  speed = Math.min(200, Math.max(5, Number(speedInput.value) || 35));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(lyrics));
-  localStorage.setItem(SPEED_KEY, String(speed));
+  const ls = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  lyrics = ls.length ? ls : DEFAULT_LYRICS;
+  speed = Math.min(300, Math.max(10, Number(speedInput.value) || 70));
+  localStorage.setItem(KEY_LYRICS, JSON.stringify(lyrics));
+  localStorage.setItem(KEY_SPEED, String(speed));
   modal.classList.remove("open");
   play();
 };
-document.getElementById("btnReplay").onclick = play;
+document.getElementById("btnPlay").onclick = play;
+document.getElementById("btnRatio").onclick = () => document.body.classList.toggle("vertical");
+document.getElementById("btnHide").onclick = () => document.body.classList.toggle("hide-ui");
+document.addEventListener("keydown", (e) => {
+  if (modal.classList.contains("open")) { if (e.key === "Escape") modal.classList.remove("open"); return; }
+  if (e.code === "Space") { e.preventDefault(); play(); }
+  else if (e.key === "e") openEditor();
+  else if (e.key === "v") document.body.classList.toggle("vertical");
+  else if (e.key === "h") document.body.classList.toggle("hide-ui");
+});
 
 play();
 </script>
