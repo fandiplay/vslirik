@@ -45,7 +45,6 @@
   .code { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace; font-size: 66px; line-height: 104px; }
   .line {
     position: relative; white-space: pre; padding-left: 150px; min-height: 104px;
-    transition: filter .7s ease, opacity .7s ease, background .4s ease;
   }
   .line::before {
     content: attr(data-n); position: absolute; left: 0; width: 100px; text-align: right;
@@ -63,22 +62,16 @@
   .caret {
     display: inline-block; width: 6px; height: 78px; margin-left: 2px; vertical-align: -14px;
     background: #fff; border-radius: 2px; box-shadow: 0 0 14px #fff, 0 0 40px rgba(160,200,255,.8);
-    animation: blink 1s steps(1) infinite;
   }
-  .typing .caret { animation: none; }
-  @keyframes blink { 50% { opacity: 0; } }
 
   /* ---------- Cinematic overlays ---------- */
   .vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at 50% 48%, transparent 35%, rgba(0,0,0,.55) 70%, #000 100%); }
   .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    animation: grain .5s steps(4) infinite; }
-  @keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} }
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
   .glow { position: absolute; width: 60%; height: 50%; left: 30%; top: 20%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); filter: blur(30px); }
-  .fade { position: absolute; inset: 0; background: #000; pointer-events: none; transition: opacity 1.4s ease; }
-  .fade.out { opacity: 0; }
+  .fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 
   /* ---------- UI ---------- */
   .ui { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10; transition: opacity .3s; }
@@ -88,6 +81,8 @@
   button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
   .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #444; font-size: 11px; z-index: 10; }
   body.hide-ui .hint { opacity: 0; }
+  body.render .ui, body.render .hint { display: none; }
+  body.render .stage { width: 100vw; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 20; }
   .modal.open { display: flex; }
@@ -112,7 +107,7 @@
     </div>
   </div>
   <div class="vignette"></div>
-  <div class="grain"></div>
+  <div class="grain" id="grain"></div>
   <div class="fade" id="fade"></div>
 </div>
 
@@ -153,8 +148,10 @@ const DEFAULT_LYRICS = [
 const STRING_COLORS = ["#f0b75a", "#8bd17c", "#f29ad8", "#7fd6e8"];
 
 const KEY_LYRICS = "aitakatta-cine-lyrics", KEY_SPEED = "aitakatta-cine-speed";
-let lyrics = load();
-let speed = Number(localStorage.getItem(KEY_SPEED)) || 70;
+const RENDER = !!window.__RENDER__;               // diset oleh render-video.js
+if (RENDER) document.body.classList.add("render", "vertical");
+let lyrics = RENDER && window.__LYRICS__ ? window.__LYRICS__ : load();
+let speed = (RENDER && window.__SPEED__) || Number(localStorage.getItem(KEY_SPEED)) || 70;
 let runId = 0;
 
 function load() {
@@ -186,6 +183,10 @@ const cam = { x: 900, y: 300, s: 0.55, rx: 24, ry: -26, rz: -7 };
 const target = { ...cam };
 let caret = null;
 let followCaret = true;
+let lastKey = -1e9;
+const fadeEl = document.getElementById("fade");
+const grainEl = document.getElementById("grain");
+let fadeVal = 1, fadeTarget = 1, lastT = null;
 
 function tick(t) {
   if (followCaret && caret && caret.isConnected) {
@@ -194,9 +195,26 @@ function tick(t) {
     target.x = caret.offsetLeft + caret.offsetParent.offsetLeft - (stageW * 0.18) / cam.s;
     target.y = caret.offsetTop + caret.offsetParent.offsetTop + 50;
   }
-  const k = 0.055;
+  const dt = lastT === null ? 0.016 : Math.min(0.1, (t - lastT) / 1000);
+  lastT = t;
+  const k = 1 - Math.exp(-dt * 3.4);
   for (const key in cam) cam[key] += (target[key] - cam[key]) * k;
   const time = t / 1000;
+  // depth of field per baris
+  const kl = 1 - Math.exp(-dt * 5);
+  for (const el of codeEl.children) {
+    el._b += (el._tb - el._b) * kl; el._o += (el._to - el._o) * kl;
+    el.style.filter = el._b < 0.05 ? "none" : `blur(${el._b.toFixed(2)}px)`;
+    el.style.opacity = el._o.toFixed(3);
+  }
+  // fade hitam
+  fadeVal += (fadeTarget - fadeVal) * (1 - Math.exp(-dt * 2.6));
+  fadeEl.style.opacity = fadeVal.toFixed(3);
+  // kursor: nyala saat mengetik, berkedip saat diam
+  if (caret) caret.style.opacity = (t - lastKey < 500 || Math.floor(t / 530) % 2 === 0) ? 1 : 0;
+  // film grain
+  const g = Math.floor(time * 12);
+  grainEl.style.transform = `translate(${((g * 37) % 7) - 3}%, ${((g * 53) % 7) - 3}%)`;
   const drx = Math.sin(time * 0.35) * 1.6, dry = Math.cos(time * 0.27) * 2.2, drz = Math.sin(time * 0.21) * 0.8;
   camera.style.transform =
     `scale(${cam.s}) rotateX(${cam.rx + drx}deg) rotateY(${cam.ry + dry}deg) rotateZ(${cam.rz + drz}deg) translate3d(${-cam.x}px, ${-cam.y}px, 0)`;
@@ -208,8 +226,8 @@ requestAnimationFrame(tick);
 function focusLine(idx) {
   [...codeEl.children].forEach((el, i) => {
     const d = Math.abs(i - idx);
-    el.style.filter = d === 0 ? "none" : `blur(${Math.min(8, d * 1.9 - 0.6)}px)`;
-    el.style.opacity = d === 0 ? 1 : Math.max(0.25, 0.85 - d * 0.14);
+    el._tb = d === 0 ? 0 : Math.min(8, d * 1.9 - 0.6);
+    el._to = d === 0 ? 1 : Math.max(0.25, 0.85 - d * 0.14);
     el.classList.toggle("active", d === 0);
   });
 }
@@ -220,7 +238,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play() {
   const my = ++runId;
   const alive = () => my === runId;
-  const fade = document.getElementById("fade");
+  window.__done = false;
 
   codeEl.innerHTML = "";
   codeEl.classList.add("typing");
@@ -228,9 +246,9 @@ async function play() {
   const zoom = Math.min(0.95, Math.max(0.5, document.getElementById("stage").clientWidth / 900));
   Object.assign(target, { s: zoom, rx: 20, ry: -24, rz: -7 });
   Object.assign(cam, { s: 0.6, rx: 30, ry: -34, rz: -10 });
-  fade.classList.remove("out");
+  fadeVal = fadeTarget = 1;
   await sleep(300); if (!alive()) return;
-  fade.classList.add("out");
+  fadeTarget = 0;
 
   caret = document.createElement("span");
   caret.className = "caret";
@@ -240,6 +258,7 @@ async function play() {
     const lineEl = document.createElement("div");
     lineEl.className = "line";
     lineEl.dataset.n = li + 1;
+    lineEl._b = 6; lineEl._o = 0; lineEl._tb = 0; lineEl._to = 1;
     codeEl.appendChild(lineEl);
     lineEl.appendChild(caret);
     focusLine(li);
@@ -255,6 +274,7 @@ async function play() {
       for (const ch of text.slice(indent.length)) {
         if (!alive()) return;
         span.textContent += ch;
+        lastKey = performance.now();
         let d = speed * (0.6 + Math.random() * 0.9);
         if (ch === " ") d += speed * 0.6;
         if (ch === '"') d += speed * 1.5;
@@ -272,15 +292,17 @@ async function play() {
   // Outro: kamera mundur, tampilkan seluruh function
   await sleep(1200); if (!alive()) return;
   followCaret = false;
-  [...codeEl.children].forEach((el) => { el.style.filter = "none"; el.style.opacity = 1; el.classList.remove("active"); });
+  [...codeEl.children].forEach((el) => { el._tb = 0; el._to = 1; el.classList.remove("active"); });
   Object.assign(target, {
     x: plane.offsetWidth * 0.32,
     y: codeEl.offsetTop + codeEl.offsetHeight / 2,
     s: Math.min(0.55, (window.innerHeight * 0.75) / (codeEl.offsetHeight + 300)),
     rx: 14, ry: -16, rz: -4,
   });
-  await sleep(6000); if (!alive()) return;
-  fade.classList.remove("out");
+  await sleep(5000); if (!alive()) return;
+  fadeTarget = 1;
+  await sleep(2000); if (!alive()) return;
+  window.__done = true;
 }
 
 /* ---------- UI ---------- */
