@@ -3,8 +3,10 @@
  * Render aitakatta.html jadi video MP4 vertikal (1080x1920, 30fps).
  *
  *   node render-video.js [lyrics.txt] [output.mp4] [--speed 70] [--fps 30]
- *                        [--audio lagu.mp3] [--audio-offset 0]
+ *                        [--audio lagu.mp3] [--audio-offset 0] [--timing timing.lrc]
  *
+ * - --timing       : file LRC ([mm:ss.xx] teks). Timestamp dipasang berurutan ke
+ *                    baris isi lirik (komentar & pemanggilan), teksnya diabaikan.
  * - --audio        : gabungkan audio. Kalau lirik pakai timestamp, audio otomatis
  *                    dipotong mulai dari @start (atau timestamp pertama - @lead).
  * - --audio-offset : kalau file audio SUDAH dipotong, isi waktu lagu (mm:ss.xx
@@ -34,6 +36,13 @@ const fps = Number(opt("--fps", 30));
 const audio = opt("--audio", null);
 const toSec = (v) => String(v).replace(",", ".").split(":").reduce((a, x) => a * 60 + parseFloat(x), 0);
 const audioOffset = toSec(opt("--audio-offset", 0));
+const timingFile = opt("--timing", null);
+const times = timingFile
+  ? fs.readFileSync(timingFile, "utf8").split(/\r?\n/)
+      .map((l) => l.trim().match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?/))
+      .filter(Boolean).map((m) => toSec(m[1]))
+  : null;
+if (timingFile) console.log(`⏱  ${times.length} timestamp dari ${timingFile}`);
 let lyricsFile = args[0] || "lyrics.txt";
 const outFile = args[1] || "aitakatta.mp4";
 
@@ -51,11 +60,12 @@ if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
   const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000); // bekukan waktu; maju hanya lewat runFor()
-  await page.addInitScript(({ lyrics, speed }) => {
+  await page.addInitScript(({ lyrics, speed, times }) => {
     window.__RENDER__ = true;
+    window.__TIMES__ = times;
     window.__LYRICS__ = lyrics;
     window.__SPEED__ = speed;
-  }, { lyrics, speed });
+  }, { lyrics, speed, times });
   await page.goto("file://" + path.join(__dirname, "aitakatta.html"));
   await page.evaluate(() => document.fonts.ready);
 

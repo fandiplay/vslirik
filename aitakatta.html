@@ -175,6 +175,10 @@ function load() {
  *   @start 02:10.00                -> detik ke-0 video = waktu ini di lagu
  *                                     (default: timestamp pertama - @lead)
  *   @lead 2.5                      -> detik intro sebelum baris pertama (default 2.5)
+ *   # catatan                      -> tidak diketik
+ * Timing juga bisa dari file terpisah (render-video.js --timing file.lrc):
+ * timestamp dipasang berurutan ke baris isi (komentar & pemanggilan, termasuk
+ * komentar di atas header), tanpa menghitung header, "}", dan baris kosong.
  * Timestamp dari tengah lagu otomatis digeser ke awal video.
  * Tiap baris = token [teks, kelas, warna?], properti .at = detik di video.
  */
@@ -191,12 +195,12 @@ function buildScript(rawLines) {
   const L = [];
   const lyricIdx = new Set();
 
-  // --- pisahkan directive & timestamp ---
+  // --- pisahkan directive, catatan (#) & timestamp inline ---
   let start = null, lead = 2.5, endAt = null;
-  const times = new Map();             // index baris body -> detik lagu
   let body = [];
   for (const raw of rawLines) {
     const t = raw.trim();
+    if (t.startsWith("#")) continue;                       // catatan, tidak diketik
     const dir = t.match(/^@(start|lead)\s+(\S+)/i);
     if (dir) {
       if (dir[1].toLowerCase() === "start") start = parseTime(dir[2]);
@@ -206,57 +210,71 @@ function buildScript(rawLines) {
     const tm = t.match(RE_TIME);
     if (tm) {
       if (!tm[2].trim()) { endAt = parseTime(tm[1]); continue; }   // penanda akhir
-      times.set(body.length, parseTime(tm[1]));
-      body.push(tm[2].trim());
-    } else body.push(t);
+      body.push({ text: tm[2].trim(), song: parseTime(tm[1]) });
+    } else body.push({ text: t });
   }
-  if (times.size) {
-    const first = Math.min(...times.values());
-    if (start === null) start = Math.max(0, first - lead);
-    TIMING = { start, end: endAt };
-  } else TIMING = null;
-  const toVideo = (songSec) => songSec - TIMING.start;   // detik lagu -> detik video
-  const at = (i) => (times.has(i) ? toVideo(times.get(i)) : undefined);
-  body = body.map((text, i) => ({ text, at: at(i) }));
-
-  // catatan "//" & baris kosong di atas header = catatan file, tidak diketik
-  while (body.length && (!body[0].text || body[0].text.startsWith("//"))) body.shift();
-
-  // header function
-  let sig = body.length ? body[0].text.match(RE_SIG) : null;
-  const sigAt = sig ? body[0].at : undefined;
-  if (sig) body.shift();
-  else sig = [null, "aitakatta", "hati"];
-  FN_NAME = sig[1];
+  while (body.length && !body[0].text) body.shift();
   while (body.length && !body[body.length - 1].text) body.pop();
   if (body.length && body[body.length - 1].text === "}") body.pop();
+  while (body.length && !body[body.length - 1].text) body.pop();
 
-  L.push([["// " + FN_NAME + ".ts", "cmt"]]);
-  L.push([]);
+  // header function (boleh didahului baris komentar)
+  const sigIdx = body.findIndex((b) => RE_SIG.test(b.text));
+  const pre = sigIdx > 0 ? body.slice(0, sigIdx) : [];
+  const sigLine = sigIdx >= 0 ? body[sigIdx] : null;
+  const inner = sigIdx >= 0 ? body.slice(sigIdx + 1) : body;
+  const sig = sigLine ? sigLine.text.match(RE_SIG) : [null, "aitakatta", "hati"];
+  FN_NAME = sig[1];
+
+  // baris "isi" = komentar / pemanggilan / teks; dapat timing berurutan dari
+  // window.__TIMES__ (file timing terpisah) kalau tidak ada timestamp inline
+  const content = [...pre, ...inner].filter((b) => b.text);
+  const ext = Array.isArray(window.__TIMES__) ? window.__TIMES__ : [];
+  if (!content.some((b) => b.song !== undefined) && ext.length) {
+    content.forEach((b, i) => { if (i < ext.length) b.song = ext[i]; });
+    if (ext.length > content.length && endAt === null) endAt = ext[content.length];
+  }
+
+  const songTimes = [sigLine, ...content].filter((b) => b && b.song !== undefined).map((b) => b.song);
+  if (songTimes.length) {
+    const first = Math.min(...songTimes);
+    if (start === null) start = Math.max(0, first - lead);
+    if (endAt === null) endAt = Math.max(...songTimes) + 5;      // tahan 5 dtk setelah baris terakhir
+    TIMING = { start, end: endAt };
+  } else TIMING = null;
+  const toVideo = (song) => (song === undefined || !TIMING ? undefined : song - TIMING.start);
+
+  let n = 0;
+  const pushContent = ({ text, song }, indent) => {
+    if (!text) { L.push([]); return; }
+    let line;
+    if (text.startsWith("//")) line = [[indent, "p"], [text, "cmt"]];
+    else {
+      const m = text.match(RE_CALL);
+      const [obj, method, str] = m ? [m[1], m[2], m[3]] : ["hati", "ungkap", text.replace(/"/g, '\\"')];
+      line = [[indent, "p"], [obj, "obj"], [".", "p"], [method, "method"], ["(", "p"],
+              ['"' + str + '"', "str", STRING_COLORS[n++ % STRING_COLORS.length]], [")", "p"]];
+    }
+    line.at = toVideo(song);
+    lyricIdx.add(L.length);
+    L.push(line);
+  };
+
+  if (pre.length) pre.forEach((b) => pushContent(b, ""));
+  else L.push([["// " + FN_NAME + ".ts", "cmt"]]);
+  if (!pre.length || pre[pre.length - 1].text) L.push([]);
   const head = [[sig[1], "fn"], ["(", "p"]];
   sig[2].split(",").map((x) => x.trim()).filter(Boolean).forEach((param, i) => {
     if (i) head.push([", ", "p"]);
     head.push([param, "obj"]);
   });
   head.push([") {", "p"]);
-  head.at = sigAt;
+  head.at = sigLine ? toVideo(sigLine.song) : undefined;
   L.push(head);
-
-  let n = 0;
-  body.forEach(({ text, at }) => {
-    if (!text) { L.push([]); return; }
-    if (text.startsWith("//")) { const c = [["  ", "p"], [text, "cmt"]]; c.at = at; L.push(c); return; }
-    const m = text.match(RE_CALL);
-    const [obj, method, str] = m ? [m[1], m[2], m[3]] : ["hati", "ungkap", text.replace(/"/g, '\\"')];
-    lyricIdx.add(L.length);
-    const line = [["  ", "p"], [obj, "obj"], [".", "p"], [method, "method"], ["(", "p"],
-            ['"' + str + '"', "str", STRING_COLORS[n++ % STRING_COLORS.length]], [")", "p"]];
-    line.at = at;
-    L.push(line);
-  });
+  inner.forEach((b) => pushContent(b, "  "));
   L.push([["}", "p"]]);
   L.lyricIdx = lyricIdx;
-  L.endAt = TIMING && TIMING.end !== null ? toVideo(TIMING.end) : undefined;
+  L.endAt = TIMING ? toVideo(TIMING.end) : undefined;
   return L;
 }
 

@@ -1,19 +1,16 @@
-// Timing dari tengah lagu otomatis digeser ke awal video.
-// @start = detik ke-0 video (hapus baris ini → otomatis 2.5 detik sebelum baris pertama)
-@start 02:10.30
+# Contoh struktur. Baris "#" = catatan, tidak diketik.
+# Timing pakai file terpisah: --timing timing.example.lrc
+//baris 1
+//baris 2
 
 Aitakatta(jika, kamu) {
-02:12.82 langkah.lurus("baris 1")
-02:17.27 lari.caraku("baris 2")
+ kamu.contoh("baris 3")
+ // baris 4
+ kamu.contoh("baris 5")
+ // baris 6
+ jika.contoh("baris 7")
+ // baris 8
+ jika.contoh("baris 9")
+ // baris 10
 
-02:27.81 kamu.berharga("baris 3")
-02:32.84 walau.kau_tolak("baris 4")
-02:37.82 kamu.berharga("baris 5")
-02:42.64 rasa.ungkapkan("baris 6")
-
-02:47.71 jika.suka("baris 7")
-02:52.74 tak.kututupi("baris 8")
-02:57.88 jika.suka("baris 9")
-03:02.70 hati.terbuka("baris 10")
-03:07.88
 }
