@@ -33,8 +33,9 @@ if (!fs.existsSync(lyricsFile)) {
   console.warn(`! ${lyricsFile} tidak ditemukan, pakai ${path.basename(fallback)}`);
   lyricsFile = fallback;
 }
-const lyrics = fs.readFileSync(lyricsFile, "utf8").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-if (!lyrics.length) throw new Error("File lirik kosong");
+const lyrics = fs.readFileSync(lyricsFile, "utf8").split(/\r?\n/).map((s) => s.trim());
+while (lyrics.length && !lyrics[lyrics.length - 1]) lyrics.pop();
+if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
 
 (async () => {
   const browser = await chromium.launch();
@@ -70,5 +71,5 @@ if (!lyrics.length) throw new Error("File lirik kosong");
   ff.stdin.end();
   await ffDone;
   await browser.close();
-  console.log(`\n✓ ${outFile} — ${(frame / fps).toFixed(1)} detik, ${lyrics.length} baris lirik`);
+  console.log(`\n✓ ${outFile} — ${(frame / fps).toFixed(1)} detik, ${lyrics.filter(Boolean).length} baris`);
 })().catch((e) => { console.error(e); process.exit(1); });

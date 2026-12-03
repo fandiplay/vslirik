@@ -122,7 +122,7 @@
 <div class="modal" id="modal">
   <div class="box">
     <strong>Lirik</strong>
-    <p>Satu baris = satu baris lirik. Tiap baris jadi <code>hati.ungkap("…")</code> di dalam function. Disimpan di browser.</p>
+    <p>Satu baris = satu baris kode. Boleh tulis <code>Nama(a, b) {</code> di baris pertama, lalu <code>objek.method("teks")</code> per baris. Teks biasa otomatis jadi <code>hati.ungkap("…")</code>.</p>
     <textarea id="lyricsInput" spellcheck="false"></textarea>
     <div class="row">
       <label>Kecepatan ketik (ms/huruf) <input id="speedInput" type="number" min="10" max="300"></label>
@@ -159,19 +159,58 @@ function load() {
   return DEFAULT_LYRICS;
 }
 
-/* ---------- Kode yang akan diketik: array baris, tiap baris = token [teks, kelas, warna?] ---------- */
+/* ---------- Kode yang akan diketik ----------
+ * Format tiap baris lirik (bebas, utamakan estetika):
+ *   Nama(param1, param2) {        -> header function (opsional, baris pertama)
+ *   objek.method("teks")          -> pemanggilan, teks jadi string berwarna
+ *   objek.method_lain("teks")     -> underscore/huruf apa saja boleh
+ *   teks biasa                    -> otomatis jadi  hati.ungkap("teks")
+ *   }                             -> penutup (opsional, ditambah otomatis)
+ *   // komentar                   -> baris komentar
+ *   (baris kosong)                -> jeda / baris kosong
+ * Tiap baris = token [teks, kelas, warna?].
+ */
+const RE_SIG  = /^([\p{L}_$][\p{L}\p{N}_$]*)\s*\((.*)\)\s*\{\s*$/u;
+const RE_CALL = /^([\p{L}_$][\p{L}\p{N}_$]*)\.([\p{L}_$][\p{L}\p{N}_$]*)\s*\(\s*"(.*)"\s*\)\s*;?\s*$/u;
+let FN_NAME = "aitakatta";
+
 function buildScript(lines) {
   const L = [];
-  L.push([["// aitakatta.ts — dari hati, terbuka", "cmt"]]);
+  const lyricIdx = new Set();
+  let body = lines.slice();
+  while (body.length && !body[0].trim()) body.shift();
+
+  // header function
+  let sig = body.length ? body[0].trim().match(RE_SIG) : null;
+  if (sig) body.shift();
+  else sig = [null, "aitakatta", "hati"];
+  FN_NAME = sig[1];
+  while (body.length && !body[body.length - 1].trim()) body.pop();
+  if (body.length && body[body.length - 1].trim() === "}") body.pop();
+
+  L.push([["// " + FN_NAME + ".ts", "cmt"]]);
   L.push([]);
-  L.push([["export ", "kw"], ["async ", "kw"], ["function ", "kw"], ["aitakatta", "fn"], ["(", "p"],
-          ["hati", "obj"], [": ", "p"], ["Hati", "type"], [") {", "p"]]);
-  lines.forEach((text, i) => {
-    const safe = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    L.push([["  ", "p"], ["hati", "obj"], [".", "p"], ["ungkap", "method"], ["(", "p"],
-            ['"' + safe + '"', "str", STRING_COLORS[i % STRING_COLORS.length]], [");", "p"]], );
+  const head = [[sig[1], "fn"], ["(", "p"]];
+  sig[2].split(",").map((x) => x.trim()).filter(Boolean).forEach((param, i) => {
+    if (i) head.push([", ", "p"]);
+    head.push([param, "obj"]);
+  });
+  head.push([") {", "p"]);
+  L.push(head);
+
+  let n = 0;
+  body.forEach((raw) => {
+    const text = raw.trim();
+    if (!text) { L.push([]); return; }
+    if (text.startsWith("//")) { L.push([["  ", "p"], [text, "cmt"]]); return; }
+    const m = text.match(RE_CALL);
+    const [obj, method, str] = m ? [m[1], m[2], m[3]] : ["hati", "ungkap", text.replace(/"/g, '\\"')];
+    lyricIdx.add(L.length);
+    L.push([["  ", "p"], [obj, "obj"], [".", "p"], [method, "method"], ["(", "p"],
+            ['"' + str + '"', "str", STRING_COLORS[n++ % STRING_COLORS.length]], [")", "p"]]);
   });
   L.push([["}", "p"]]);
+  L.lyricIdx = lyricIdx;
   return L;
 }
 
@@ -254,6 +293,9 @@ async function play() {
   caret.className = "caret";
 
   const script = buildScript(lyrics);
+  document.querySelector(".crumb .fname").textContent = FN_NAME;
+  document.querySelector(".crumb").firstChild.textContent = "src › " + FN_NAME + ".ts › ";
+  document.querySelector(".tab").childNodes[2].textContent = " " + FN_NAME + ".ts ";
   for (let li = 0; li < script.length; li++) {
     const lineEl = document.createElement("div");
     lineEl.className = "line";
@@ -282,7 +324,7 @@ async function play() {
       }
     }
     // jeda setelah baris lirik agar terasa "dinyanyikan"
-    const isLyric = li >= 3 && li < script.length - 1;
+    const isLyric = script.lyricIdx.has(li);
     codeEl.classList.remove("typing");
     await sleep(isLyric ? 1100 : 500); if (!alive()) return;
     codeEl.classList.add("typing");
@@ -314,8 +356,9 @@ function openEditor() { lyricsInput.value = lyrics.join("\n"); speedInput.value 
 document.getElementById("btnEdit").onclick = openEditor;
 document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
 document.getElementById("btnSave").onclick = () => {
-  const ls = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
-  lyrics = ls.length ? ls : DEFAULT_LYRICS;
+  const ls = lyricsInput.value.split("\n").map((s) => s.trim());
+  while (ls.length && !ls[ls.length - 1]) ls.pop();
+  lyrics = ls.some(Boolean) ? ls : DEFAULT_LYRICS;
   speed = Math.min(300, Math.max(10, Number(speedInput.value) || 70));
   localStorage.setItem(KEY_LYRICS, JSON.stringify(lyrics));
   localStorage.setItem(KEY_SPEED, String(speed));
