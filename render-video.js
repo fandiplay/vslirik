@@ -3,6 +3,12 @@
  * Render aitakatta.html jadi video MP4 vertikal (1080x1920, 30fps).
  *
  *   node render-video.js [lyrics.txt] [output.mp4] [--speed 70] [--fps 30]
+ *                        [--audio lagu.mp3] [--audio-offset 0]
+ *
+ * - --audio        : gabungkan audio. Kalau lirik pakai timestamp, audio otomatis
+ *                    dipotong mulai dari @start (atau timestamp pertama - @lead).
+ * - --audio-offset : kalau file audio SUDAH dipotong, isi waktu lagu (mm:ss.xx
+ *                    atau detik) yang jadi detik ke-0 file audio itu. Default 0.
  *
  * - lyrics.txt : satu baris = satu baris lirik (default: lyrics.txt, fallback lyrics.example.txt)
  * - Butuh: playwright (Chromium) + ffmpeg di PATH.
@@ -25,6 +31,9 @@ const opt = (name, def) => {
 };
 const speed = Number(opt("--speed", 70));
 const fps = Number(opt("--fps", 30));
+const audio = opt("--audio", null);
+const toSec = (v) => String(v).replace(",", ".").split(":").reduce((a, x) => a * 60 + parseFloat(x), 0);
+const audioOffset = toSec(opt("--audio-offset", 0));
 let lyricsFile = args[0] || "lyrics.txt";
 const outFile = args[1] || "aitakatta.mp4";
 
@@ -70,6 +79,21 @@ if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
   }
   ff.stdin.end();
   await ffDone;
+  const songStart = await page.evaluate(() => window.__SONG_START__);
   await browser.close();
+
+  if (audio) {
+    const seek = Math.max(0, (songStart ?? audioOffset) - audioOffset);
+    const tmp = outFile.replace(/\.mp4$/i, "") + ".noaudio.mp4";
+    fs.renameSync(outFile, tmp);
+    await new Promise((res, rej) => spawn("ffmpeg", [
+      "-y", "-loglevel", "error", "-i", tmp, "-ss", seek.toFixed(3), "-i", audio,
+      "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+      "-af", "afade=t=out:st=" + Math.max(0, frame / fps - 2).toFixed(2) + ":d=2",
+      "-shortest", outFile,
+    ], { stdio: "inherit" }).on("close", (c) => (c === 0 ? res() : rej(new Error("ffmpeg audio exit " + c)))));
+    fs.unlinkSync(tmp);
+    console.log(`\n♪ audio digabung mulai dari ${seek.toFixed(2)} detik di file audio`);
+  }
   console.log(`\n✓ ${outFile} — ${(frame / fps).toFixed(1)} detik, ${lyrics.filter(Boolean).length} baris`);
 })().catch((e) => { console.error(e); process.exit(1); });
