@@ -175,6 +175,8 @@ function load() {
  *   @start 02:10.00                -> detik ke-0 video = waktu ini di lagu
  *                                     (default: timestamp pertama - @lead)
  *   @lead 2.5                      -> detik intro sebelum baris pertama (default 2.5)
+ *   @jeda 3                        -> tahan di baris terakhir N detik sebelum
+ *                                     kamera mundur ke awal (default 3)
  *   # catatan                      -> tidak diketik
  * Timing juga bisa dari file terpisah (render-video.js --timing file.lrc):
  * timestamp dipasang berurutan ke baris isi (komentar & pemanggilan, termasuk
@@ -186,7 +188,9 @@ const RE_TIME = /^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?(?:\s+|$)(.*)$/;
 function parseTime(str) {
   return str.replace(",", ".").split(":").reduce((acc, v) => acc * 60 + parseFloat(v), 0);
 }
-let TIMING = null;   // { start, end } dalam detik lagu, null = tanpa timing
+let TIMING = null;
+// jeda (detik) setelah baris terakhir sebelum kamera mundur ke awal; @jeda di file lirik
+let JEDA = (window.__JEDA__ !== undefined && window.__JEDA__ !== null) ? Number(window.__JEDA__) : 3;   // { start, end } dalam detik lagu, null = tanpa timing
 const RE_SIG  = /^([\p{L}_$][\p{L}\p{N}_$]*)\s*\((.*)\)\s*\{\s*$/u;
 const RE_CALL = /^([\p{L}_$][\p{L}\p{N}_$]*)\.([\p{L}_$][\p{L}\p{N}_$]*)\s*\(\s*"(.*)"\s*\)\s*;?\s*$/u;
 let FN_NAME = "aitakatta";
@@ -201,10 +205,12 @@ function buildScript(rawLines) {
   for (const raw of rawLines) {
     const t = raw.trim();
     if (t.startsWith("#")) continue;                       // catatan, tidak diketik
-    const dir = t.match(/^@(start|lead)\s+(\S+)/i);
+    const dir = t.match(/^@(start|lead|jeda)\s+(\S+)/i);
     if (dir) {
-      if (dir[1].toLowerCase() === "start") start = parseTime(dir[2]);
-      else lead = parseFloat(dir[2]) || 0;
+      const k = dir[1].toLowerCase();
+      if (k === "start") start = parseTime(dir[2]);
+      else if (k === "lead") lead = parseFloat(dir[2]) || 0;
+      else JEDA = Math.max(0, parseFloat(dir[2]) || 0);
       continue;
     }
     const tm = t.match(RE_TIME);
@@ -421,6 +427,8 @@ async function play() {
   // Outro: kamera mundur, tampilkan seluruh function
   if (script.endAt !== undefined && script.endAt > now()) await sleep((script.endAt - now()) * 1000);
   else await sleep(1200);
+  if (!alive()) return;
+  await sleep(JEDA * 1000);   // jeda dulu, jangan langsung balik ke awal lirik
   if (!alive()) return;
   followCaret = false;
   [...codeEl.children].forEach((el) => { el._tb = 0; el._to = 1; el.classList.remove("active"); });
