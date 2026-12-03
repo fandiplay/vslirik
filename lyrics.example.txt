@@ -1,7 +1,16 @@
+# Contoh struktur. Baris "#" = catatan, tidak diketik.
+# Timing pakai file terpisah: --timing timing.example.lrc
+//baris 1
+//baris 2
+
 Aitakatta(jika, kamu) {
-kamu.contoh("ganti dengan baris lirik")
-walau.gaya_bebas("nama object & method terserah")
-// komentar juga boleh
-jika.suka("teks di dalam kutip jadi string berwarna")
-teks biasa otomatis jadi hati.ungkap
+ kamu.contoh("baris 3")
+ // baris 4
+ kamu.contoh("baris 5")
+ // baris 6
+ jika.contoh("baris 7")
+ // baris 8
+ jika.contoh("baris 9")
+ // baris 10
+
 }
