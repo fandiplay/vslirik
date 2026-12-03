@@ -52,7 +52,8 @@
   }
   .line.active { background: rgba(255,255,255,.035); box-shadow: inset 0 1px rgba(255,255,255,.05), inset 0 -1px rgba(255,255,255,.05); }
   .line.active::before { color: #8a93a3; }
-  .line span { text-shadow: 0 0 18px currentColor; }
+  .line { contain: layout style; }
+  .line.active span { text-shadow: 0 0 18px currentColor; }
   .line .cmt { text-shadow: none; }
 
   .kw { color: var(--kw); } .fn { color: var(--fn); } .obj { color: var(--obj); }
@@ -64,19 +65,24 @@
     background: #fff; border-radius: 2px; box-shadow: 0 0 14px #fff, 0 0 40px rgba(160,200,255,.8);
   }
 
+  /* ---------- Mode ringan (HP): tanpa pantulan, glow & blur ---------- */
+  body.lite .plane { -webkit-box-reflect: none; }
+  body.lite .line.active span { text-shadow: none; }
+  body.lite .caret { box-shadow: 0 0 10px #fff; }
+  body.lite .grain { display: none; }
+
   /* ---------- Cinematic overlays ---------- */
   .vignette { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse at 50% 48%, transparent 35%, rgba(0,0,0,.55) 70%, #000 100%); }
-  .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  .grain { position: absolute; inset: -10%; pointer-events: none; opacity: .05; will-change: transform; }
   .glow { position: absolute; width: 60%; height: 50%; left: 30%; top: 20%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); filter: blur(30px); }
+    background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); }
   .fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 
   /* ---------- UI ---------- */
   .ui { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10; transition: opacity .3s; }
   body.hide-ui .ui { opacity: 0; pointer-events: none; }
-  button { background: rgba(255,255,255,.08); color: #ddd; border: 1px solid rgba(255,255,255,.12); padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(6px); }
+  button { background: rgba(255,255,255,.08); color: #ddd; border: 1px solid rgba(255,255,255,.12); padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; }
   button:hover { background: rgba(255,255,255,.16); }
   button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
   .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #444; font-size: 11px; z-index: 10; }
@@ -84,14 +90,12 @@
   body.render .ui, body.render .hint { display: none; }
   body.render .stage { width: 100vw; }
 
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 20; }
-  .modal.open { display: flex; }
-  .box { background: #161b24; border: 1px solid #2a3140; width: min(560px, 92vw); padding: 18px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; color: #ccc; }
-  .box strong { font-size: 14px; color: #fff; } .box p { font-size: 12px; color: #889; }
-  textarea { width: 100%; height: 240px; background: #0d1117; color: #ddd; border: 1px solid #2a3140; border-radius: 6px; font: 13px Consolas, monospace; padding: 10px; resize: vertical; outline: none; }
-  .row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
-  .row label { font-size: 12px; margin-right: auto; }
-  .row input { width: 64px; background: #0d1117; border: 1px solid #2a3140; color: #fff; padding: 4px 6px; border-radius: 4px; }
+  .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20,24,32,.92); color: #ddd;
+    border: 1px solid #2a3140; padding: 8px 14px; border-radius: 8px; font-size: 12px; z-index: 30; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  button.on { background: rgba(37,99,235,.35); border-color: #2563eb; }
+  button.rec { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+  body.recording .ui, body.recording .hint { display: none; }
 </style>
 </head>
 <body>
@@ -112,51 +116,37 @@
 </div>
 
 <div class="ui">
-  <button id="btnEdit">✎ Lirik</button>
+  <button id="btnRec">⏺ Rekam</button>
   <button id="btnRatio">⇅ 9:16</button>
   <button id="btnHide">◐ Hide UI</button>
   <button id="btnPlay" class="primary">▶ Play</button>
 </div>
-<div class="hint">Space: play · E: edit lirik · V: 9:16 · H: hide UI — rekam pakai screen recorder</div>
+<div class="hint" id="hint">Space: play · V: 9:16 · H: hide UI · ⏺ Rekam: video + audio langsung terunduh · data dari data.js</div>
+<div class="toast" id="toast"></div>
 
-<div class="modal" id="modal">
-  <div class="box">
-    <strong>Lirik</strong>
-    <p>Satu baris = satu baris kode. Boleh tulis <code>Nama(a, b) {</code> di baris pertama, lalu <code>objek.method("teks")</code> per baris. Teks biasa otomatis jadi <code>hati.ungkap("…")</code>.</p>
-    <textarea id="lyricsInput" spellcheck="false"></textarea>
-    <div class="row">
-      <label>Kecepatan ketik (ms/huruf) <input id="speedInput" type="number" min="10" max="300"></label>
-      <button id="btnCancel">Batal</button>
-      <button id="btnSave" class="primary">Simpan & Play</button>
-    </div>
-  </div>
-</div>
-
+<script src="data.js"></script>
 <script>
 /* =========================================================
- *  LIRIK — isi array ini dengan lirikmu, atau pakai tombol
- *  "✎ Lirik" (tersimpan di localStorage).
+ *  DATA — lirik, timing & audio diambil dari data.js
+ *  (render-video.js bisa menimpa lewat argumen CLI).
  * ========================================================= */
-const DEFAULT_LYRICS = [
-  "baris lirik pertama",
-  "baris lirik kedua",
-  "baris lirik ketiga",
-  "baris lirik keempat",
-];
+const DATA = window.AITAKATTA || {};
+const DEFAULT_LYRICS = ["baris lirik pertama", "baris lirik kedua", "baris lirik ketiga"];
 
 // Warna string bergantian per baris (oranye, hijau, pink, cyan)
 const STRING_COLORS = ["#f0b75a", "#8bd17c", "#f29ad8", "#7fd6e8"];
 
-const KEY_LYRICS = "aitakatta-cine-lyrics", KEY_SPEED = "aitakatta-cine-speed";
 const RENDER = !!window.__RENDER__;               // diset oleh render-video.js
 if (RENDER) document.body.classList.add("render", "vertical");
-let lyrics = RENDER && window.__LYRICS__ ? window.__LYRICS__ : load();
-let speed = (RENDER && window.__SPEED__) || Number(localStorage.getItem(KEY_SPEED)) || 70;
+const toLines = (v) => (Array.isArray(v) ? v : String(v || "").split(/\r?\n/)).map((x) => x.trim());
+let lyrics = (RENDER && window.__LYRICS__) || (DATA.lirik ? toLines(DATA.lirik) : DEFAULT_LYRICS);
+let speed = (RENDER && window.__SPEED__) || Number(DATA.kecepatan) || 70;
 let runId = 0;
-
-function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY_LYRICS)); if (Array.isArray(s) && s.length) return s; } catch (_) {}
-  return DEFAULT_LYRICS;
+const timingText = DATA.timing || "";
+const audioOffsetText = String(DATA.audioMulai ?? "0");
+function parseLrcTimes(text) {
+  return text.split(/\r?\n/).map((l) => l.trim().match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?/))
+    .filter(Boolean).map((m) => parseTime(m[1]));
 }
 
 /* ---------- Kode yang akan diketik ----------
@@ -190,7 +180,8 @@ function parseTime(str) {
 }
 let TIMING = null;
 // jeda (detik) setelah baris terakhir sebelum kamera mundur ke awal; @jeda di file lirik
-let JEDA = (window.__JEDA__ !== undefined && window.__JEDA__ !== null) ? Number(window.__JEDA__) : 3;   // { start, end } dalam detik lagu, null = tanpa timing
+let JEDA = (window.__JEDA__ !== undefined && window.__JEDA__ !== null) ? Number(window.__JEDA__)
+         : (window.AITAKATTA && window.AITAKATTA.jeda !== undefined ? Number(window.AITAKATTA.jeda) : 3);   // { start, end } dalam detik lagu, null = tanpa timing
 const RE_SIG  = /^([\p{L}_$][\p{L}\p{N}_$]*)\s*\((.*)\)\s*\{\s*$/u;
 const RE_CALL = /^([\p{L}_$][\p{L}\p{N}_$]*)\.([\p{L}_$][\p{L}\p{N}_$]*)\s*\(\s*"(.*)"\s*\)\s*;?\s*$/u;
 let FN_NAME = "aitakatta";
@@ -235,7 +226,7 @@ function buildScript(rawLines) {
   // baris "isi" = komentar / pemanggilan / teks; dapat timing berurutan dari
   // window.__TIMES__ (file timing terpisah) kalau tidak ada timestamp inline
   const content = [...pre, ...inner].filter((b) => b.text);
-  const ext = Array.isArray(window.__TIMES__) ? window.__TIMES__ : [];
+  const ext = Array.isArray(window.__TIMES__) ? window.__TIMES__ : parseLrcTimes(timingText);
   if (!content.some((b) => b.song !== undefined) && ext.length) {
     content.forEach((b, i) => { if (i < ext.length) b.song = ext[i]; });
     if (ext.length > content.length && endAt === null) endAt = ext[content.length];
@@ -294,7 +285,21 @@ let caret = null;
 let followCaret = true;
 let lastKey = -1e9;
 const fadeEl = document.getElementById("fade");
+const audio = new Audio();
+audio.preload = "auto";
 const grainEl = document.getElementById("grain");
+// Mode ringan otomatis di HP; paksa lewat ?lite / ?hq
+const qs = new URLSearchParams(location.search);
+const LITE = !window.__RENDER__ && (qs.has("lite") || (!qs.has("hq") &&
+  (matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 700)));
+if (LITE) document.body.classList.add("lite");
+(() => {   // noise digambar sekali ke canvas (jauh lebih ringan dari SVG feTurbulence)
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d"), img = x.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  grainEl.style.backgroundImage = `url(${c.toDataURL()})`;
+})();
 let fadeVal = 1, fadeTarget = 1, lastT = null;
 
 function tick(t) {
@@ -313,17 +318,24 @@ function tick(t) {
   const kl = 1 - Math.exp(-dt * 5);
   for (const el of codeEl.children) {
     el._b += (el._tb - el._b) * kl; el._o += (el._to - el._o) * kl;
-    el.style.filter = el._b < 0.05 ? "none" : `blur(${el._b.toFixed(2)}px)`;
-    el.style.opacity = el._o.toFixed(3);
+    // tulis style hanya kalau berubah cukup jauh (hindari raster ulang tiap frame)
+    const o = Math.round(el._o * 50) / 50;
+    if (o !== el._wo) { el._wo = o; el.style.opacity = o; }
+    if (!LITE) {
+      const b = Math.round(el._b * 2) / 2;            // langkah 0.5px
+      if (b !== el._wb) { el._wb = b; el.style.filter = b <= 0 ? "none" : `blur(${b}px)`; }
+    }
   }
   // fade hitam
   fadeVal += (fadeTarget - fadeVal) * (1 - Math.exp(-dt * 2.6));
-  fadeEl.style.opacity = fadeVal.toFixed(3);
+  const fv = Math.round(fadeVal * 100) / 100;
+  if (fv !== fadeEl._v) { fadeEl._v = fv; fadeEl.style.opacity = fv; }
+  if (!audio.paused) audio.volume = Math.max(0, Math.min(1, 1 - fadeVal));   // fade in/out audio
   // kursor: nyala saat mengetik, berkedip saat diam
   if (caret) caret.style.opacity = (t - lastKey < 500 || Math.floor(t / 530) % 2 === 0) ? 1 : 0;
   // film grain
   const g = Math.floor(time * 12);
-  grainEl.style.transform = `translate(${((g * 37) % 7) - 3}%, ${((g * 53) % 7) - 3}%)`;
+  if (!LITE && g !== grainEl._g) grainEl._g = g, grainEl.style.transform = `translate(${((g * 37) % 7) - 3}%, ${((g * 53) % 7) - 3}%)`;
   const drx = Math.sin(time * 0.35) * 1.6, dry = Math.cos(time * 0.27) * 2.2, drz = Math.sin(time * 0.21) * 0.8;
   camera.style.transform =
     `scale(${cam.s}) rotateX(${cam.rx + drx}deg) rotateY(${cam.ry + dry}deg) rotateZ(${cam.rz + drz}deg) translate3d(${-cam.x}px, ${-cam.y}px, 0)`;
@@ -336,7 +348,7 @@ function focusLine(idx) {
   [...codeEl.children].forEach((el, i) => {
     const d = Math.abs(i - idx);
     el._tb = d === 0 ? 0 : Math.min(8, d * 1.9 - 0.6);
-    el._to = d === 0 ? 1 : Math.max(0.25, 0.85 - d * 0.14);
+    el._to = d === 0 ? 1 : LITE ? Math.max(0.12, 0.6 - d * 0.16) : Math.max(0.25, 0.85 - d * 0.14);
     el.classList.toggle("active", d === 0);
   });
 }
@@ -347,8 +359,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play() {
   const my = ++runId;
   const alive = () => my === runId;
-  const playStart = performance.now();
   window.__done = false;
+
+  // Lirik & timing diparse dulu supaya tahu bagian lagu yang harus diputar
+  const script = buildScript(lyrics);
+  window.__SONG_START__ = TIMING ? TIMING.start : null;   // dipakai render-video.js untuk potong audio
+
+  // Audio: auto-cut mulai dari @start (atau timestamp pertama - @lead)
+  let useAudio = !RENDER && !!audio.src && !audio.error;
+  const seek = Math.max(0, (TIMING ? TIMING.start : 0) - parseTime(audioOffsetText || "0"));
+  audio.pause();
+  if (useAudio) {
+    audio.volume = 0;
+    useAudio = await seekAudio(seek);
+    if (!alive()) return;
+    if (useAudio) {
+      try { await audio.play(); }
+      catch (_) { useAudio = false; toast("Ketuk ▶ Play supaya audio boleh diputar browser"); }
+    }
+  }
+  const audioOn = () => useAudio && !audio.paused && alive();
+  const playStart = performance.now();
 
   codeEl.innerHTML = "";
   codeEl.classList.add("typing");
@@ -363,10 +394,9 @@ async function play() {
   caret = document.createElement("span");
   caret.className = "caret";
 
-  const script = buildScript(lyrics);
-  window.__SONG_START__ = TIMING ? TIMING.start : null;   // dipakai render-video.js untuk potong audio
   const t0 = playStart;
-  const now = () => (performance.now() - t0) / 1000;    // detik video
+  // detik video — kalau audio jalan, jam-nya ikut audio supaya tetap sinkron
+  const now = () => (audioOn() ? audio.currentTime - seek : (performance.now() - t0) / 1000);
   // waktu mulai berikutnya (untuk baris tanpa timestamp & batas kecepatan)
   const nextAt = (i) => { for (let j = i + 1; j < script.length; j++) if (script[j].at !== undefined) return script[j].at; return script.endAt; };
   document.querySelector(".crumb .fname").textContent = FN_NAME;
@@ -441,36 +471,104 @@ async function play() {
   await sleep(5000); if (!alive()) return;
   fadeTarget = 1;
   await sleep(2000); if (!alive()) return;
+  audio.pause();
   window.__done = true;
 }
 
 /* ---------- UI ---------- */
-const modal = document.getElementById("modal");
-const lyricsInput = document.getElementById("lyricsInput");
-const speedInput = document.getElementById("speedInput");
-function openEditor() { lyricsInput.value = lyrics.join("\n"); speedInput.value = speed; modal.classList.add("open"); lyricsInput.focus(); }
-
-document.getElementById("btnEdit").onclick = openEditor;
-document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
-document.getElementById("btnSave").onclick = () => {
-  const ls = lyricsInput.value.split("\n").map((s) => s.trim());
-  while (ls.length && !ls[ls.length - 1]) ls.pop();
-  lyrics = ls.some(Boolean) ? ls : DEFAULT_LYRICS;
-  speed = Math.min(300, Math.max(10, Number(speedInput.value) || 70));
-  localStorage.setItem(KEY_LYRICS, JSON.stringify(lyrics));
-  localStorage.setItem(KEY_SPEED, String(speed));
-  modal.classList.remove("open");
-  play();
-};
 document.getElementById("btnPlay").onclick = play;
+
+/* ---------- Audio dari data.js (path relatif ke halaman ini) ---------- */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+let audioOk = false;   // true setelah metadata audio berhasil dimuat
+// Seek dengan batas waktu: kalau audio gagal/lemot, animasi tetap jalan tanpa audio
+function seekAudio(t) {
+  return new Promise((res) => {
+    const done = (ok) => { clearTimeout(to); res(ok); };
+    const to = setTimeout(() => done(false), 4000);
+    const go = () => {
+      if (Math.abs(audio.currentTime - t) < 0.01) return done(true);
+      audio.addEventListener("seeked", () => done(true), { once: true });
+      audio.currentTime = t;
+    };
+    if (audio.error) return done(false);
+    if (audio.readyState >= 1) go();
+    else {
+      audio.addEventListener("loadedmetadata", go, { once: true });
+      audio.addEventListener("error", () => done(false), { once: true });
+    }
+  });
+}
+if (!RENDER && DATA.audio) {
+  audio.addEventListener("loadedmetadata", () => (audioOk = true), { once: true });
+  audio.addEventListener("error", () => {
+    audioOk = false;
+    toast("Audio \"" + DATA.audio + "\" tidak ditemukan — cek path di data.js");
+  }, { once: true });
+  audio.src = DATA.audio;
+}
+
+/* ---------- Rekam: video stage + audio, langsung jadi file ---------- */
+let audioCtx, audioDest;
+async function record() {
+  if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) return toast("Browser ini belum mendukung rekam — pakai Chrome/Edge desktop");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 60 }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include",
+    });
+  } catch (_) { return toast("Rekam dibatalkan"); }
+  const [vt] = stream.getVideoTracks();
+  // Crop ke area stage saja (Chrome: Region Capture)
+  try { if (window.CropTarget && vt.cropTo) await vt.cropTo(await CropTarget.fromElement(document.getElementById("stage"))); } catch (_) {}
+  const tracks = [vt];
+  if (audio.src) {
+    if (!audioCtx) {
+      audioCtx = new AudioContext();
+      const src = audioCtx.createMediaElementSource(audio);
+      audioDest = audioCtx.createMediaStreamDestination();
+      src.connect(audioCtx.destination); src.connect(audioDest);
+    }
+    await audioCtx.resume();
+    tracks.push(...audioDest.stream.getAudioTracks());
+  }
+  const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
+    .find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 12e6 });
+  const chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const stopped = new Promise((r) => (rec.onstop = r));
+
+  document.body.classList.add("recording");
+  await sleep(600);                       // beri waktu UI hilang dari frame
+  rec.start(250);
+  const myRun = runId + 1;
+  await play();
+  if (runId === myRun && window.__done) await sleep(300);
+  rec.stop(); await stopped;
+  stream.getTracks().forEach((t) => t.stop());
+  document.body.classList.remove("recording");
+
+  const ext = (rec.mimeType || mime).includes("mp4") ? "mp4" : "webm";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || mime }));
+  a.download = (FN_NAME || "aitakatta") + "." + ext;
+  a.click();
+  toast("Tersimpan: " + a.download);
+}
+document.getElementById("btnRec").onclick = record;
 document.getElementById("btnRatio").onclick = () => document.body.classList.toggle("vertical");
 document.getElementById("btnHide").onclick = () => document.body.classList.toggle("hide-ui");
 document.addEventListener("keydown", (e) => {
-  if (modal.classList.contains("open")) { if (e.key === "Escape") modal.classList.remove("open"); return; }
   if (e.code === "Space") { e.preventDefault(); play(); }
-  else if (e.key === "e") openEditor();
   else if (e.key === "v") document.body.classList.toggle("vertical");
   else if (e.key === "h") document.body.classList.toggle("hide-ui");
+  else if (e.key === "Escape" && document.body.classList.contains("recording")) runId++;
 });
 
 play();
