@@ -122,7 +122,7 @@
 <div class="modal" id="modal">
   <div class="box">
     <strong>Lirik</strong>
-    <p>Satu baris = satu baris lirik. Tiap baris jadi <code>hati.ungkap("…")</code> di dalam function. Disimpan di browser.</p>
+    <p>Satu baris = satu baris kode. Boleh tulis <code>Nama(a, b) {</code> di baris pertama, lalu <code>objek.method("teks")</code> per baris. Teks biasa otomatis jadi <code>hati.ungkap("…")</code>.</p>
     <textarea id="lyricsInput" spellcheck="false"></textarea>
     <div class="row">
       <label>Kecepatan ketik (ms/huruf) <input id="speedInput" type="number" min="10" max="300"></label>
@@ -159,19 +159,104 @@ function load() {
   return DEFAULT_LYRICS;
 }
 
-/* ---------- Kode yang akan diketik: array baris, tiap baris = token [teks, kelas, warna?] ---------- */
-function buildScript(lines) {
+/* ---------- Kode yang akan diketik ----------
+ * Format tiap baris lirik (bebas, utamakan estetika):
+ *   Nama(param1, param2) {        -> header function (opsional, baris pertama)
+ *   objek.method("teks")          -> pemanggilan, teks jadi string berwarna
+ *   objek.method_lain("teks")     -> underscore/huruf apa saja boleh
+ *   teks biasa                    -> otomatis jadi  hati.ungkap("teks")
+ *   }                             -> penutup (opsional, ditambah otomatis)
+ *   // komentar                   -> baris komentar
+ *   (baris kosong)                -> jeda / baris kosong
+ *
+ * TIMING (opsional) — tempel timestamp di depan baris, format LRC/mm:ss.xx:
+ *   02:12.82 langkah.lurus("…")    atau   [02:12.82] langkah.lurus("…")
+ *   03:07.88                       -> timestamp tanpa teks = penanda akhir
+ *   @start 02:10.00                -> detik ke-0 video = waktu ini di lagu
+ *                                     (default: timestamp pertama - @lead)
+ *   @lead 2.5                      -> detik intro sebelum baris pertama (default 2.5)
+ * Timestamp dari tengah lagu otomatis digeser ke awal video.
+ * Tiap baris = token [teks, kelas, warna?], properti .at = detik di video.
+ */
+const RE_TIME = /^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?(?:\s+|$)(.*)$/;
+function parseTime(str) {
+  return str.replace(",", ".").split(":").reduce((acc, v) => acc * 60 + parseFloat(v), 0);
+}
+let TIMING = null;   // { start, end } dalam detik lagu, null = tanpa timing
+const RE_SIG  = /^([\p{L}_$][\p{L}\p{N}_$]*)\s*\((.*)\)\s*\{\s*$/u;
+const RE_CALL = /^([\p{L}_$][\p{L}\p{N}_$]*)\.([\p{L}_$][\p{L}\p{N}_$]*)\s*\(\s*"(.*)"\s*\)\s*;?\s*$/u;
+let FN_NAME = "aitakatta";
+
+function buildScript(rawLines) {
   const L = [];
-  L.push([["// aitakatta.ts — dari hati, terbuka", "cmt"]]);
+  const lyricIdx = new Set();
+
+  // --- pisahkan directive & timestamp ---
+  let start = null, lead = 2.5, endAt = null;
+  const times = new Map();             // index baris body -> detik lagu
+  let body = [];
+  for (const raw of rawLines) {
+    const t = raw.trim();
+    const dir = t.match(/^@(start|lead)\s+(\S+)/i);
+    if (dir) {
+      if (dir[1].toLowerCase() === "start") start = parseTime(dir[2]);
+      else lead = parseFloat(dir[2]) || 0;
+      continue;
+    }
+    const tm = t.match(RE_TIME);
+    if (tm) {
+      if (!tm[2].trim()) { endAt = parseTime(tm[1]); continue; }   // penanda akhir
+      times.set(body.length, parseTime(tm[1]));
+      body.push(tm[2].trim());
+    } else body.push(t);
+  }
+  if (times.size) {
+    const first = Math.min(...times.values());
+    if (start === null) start = Math.max(0, first - lead);
+    TIMING = { start, end: endAt };
+  } else TIMING = null;
+  const toVideo = (songSec) => songSec - TIMING.start;   // detik lagu -> detik video
+  const at = (i) => (times.has(i) ? toVideo(times.get(i)) : undefined);
+  body = body.map((text, i) => ({ text, at: at(i) }));
+
+  // catatan "//" & baris kosong di atas header = catatan file, tidak diketik
+  while (body.length && (!body[0].text || body[0].text.startsWith("//"))) body.shift();
+
+  // header function
+  let sig = body.length ? body[0].text.match(RE_SIG) : null;
+  const sigAt = sig ? body[0].at : undefined;
+  if (sig) body.shift();
+  else sig = [null, "aitakatta", "hati"];
+  FN_NAME = sig[1];
+  while (body.length && !body[body.length - 1].text) body.pop();
+  if (body.length && body[body.length - 1].text === "}") body.pop();
+
+  L.push([["// " + FN_NAME + ".ts", "cmt"]]);
   L.push([]);
-  L.push([["export ", "kw"], ["async ", "kw"], ["function ", "kw"], ["aitakatta", "fn"], ["(", "p"],
-          ["hati", "obj"], [": ", "p"], ["Hati", "type"], [") {", "p"]]);
-  lines.forEach((text, i) => {
-    const safe = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    L.push([["  ", "p"], ["hati", "obj"], [".", "p"], ["ungkap", "method"], ["(", "p"],
-            ['"' + safe + '"', "str", STRING_COLORS[i % STRING_COLORS.length]], [");", "p"]], );
+  const head = [[sig[1], "fn"], ["(", "p"]];
+  sig[2].split(",").map((x) => x.trim()).filter(Boolean).forEach((param, i) => {
+    if (i) head.push([", ", "p"]);
+    head.push([param, "obj"]);
+  });
+  head.push([") {", "p"]);
+  head.at = sigAt;
+  L.push(head);
+
+  let n = 0;
+  body.forEach(({ text, at }) => {
+    if (!text) { L.push([]); return; }
+    if (text.startsWith("//")) { const c = [["  ", "p"], [text, "cmt"]]; c.at = at; L.push(c); return; }
+    const m = text.match(RE_CALL);
+    const [obj, method, str] = m ? [m[1], m[2], m[3]] : ["hati", "ungkap", text.replace(/"/g, '\\"')];
+    lyricIdx.add(L.length);
+    const line = [["  ", "p"], [obj, "obj"], [".", "p"], [method, "method"], ["(", "p"],
+            ['"' + str + '"', "str", STRING_COLORS[n++ % STRING_COLORS.length]], [")", "p"]];
+    line.at = at;
+    L.push(line);
   });
   L.push([["}", "p"]]);
+  L.lyricIdx = lyricIdx;
+  L.endAt = TIMING && TIMING.end !== null ? toVideo(TIMING.end) : undefined;
   return L;
 }
 
@@ -238,6 +323,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play() {
   const my = ++runId;
   const alive = () => my === runId;
+  const playStart = performance.now();
   window.__done = false;
 
   codeEl.innerHTML = "";
@@ -254,6 +340,14 @@ async function play() {
   caret.className = "caret";
 
   const script = buildScript(lyrics);
+  window.__SONG_START__ = TIMING ? TIMING.start : null;   // dipakai render-video.js untuk potong audio
+  const t0 = playStart;
+  const now = () => (performance.now() - t0) / 1000;    // detik video
+  // waktu mulai berikutnya (untuk baris tanpa timestamp & batas kecepatan)
+  const nextAt = (i) => { for (let j = i + 1; j < script.length; j++) if (script[j].at !== undefined) return script[j].at; return script.endAt; };
+  document.querySelector(".crumb .fname").textContent = FN_NAME;
+  document.querySelector(".crumb").firstChild.textContent = "src › " + FN_NAME + ".ts › ";
+  document.querySelector(".tab").childNodes[2].textContent = " " + FN_NAME + ".ts ";
   for (let li = 0; li < script.length; li++) {
     const lineEl = document.createElement("div");
     lineEl.className = "line";
@@ -261,10 +355,25 @@ async function play() {
     lineEl._b = 6; lineEl._o = 0; lineEl._tb = 0; lineEl._to = 1;
     codeEl.appendChild(lineEl);
     lineEl.appendChild(caret);
-    focusLine(li);
-    await sleep(li === 0 ? 900 : 380); if (!alive()) return;
+    const line = script[li];
+    const chars = line.reduce((a, [t]) => a + t.trimStart().length, 0);
+    let spd = speed;
+    if (TIMING) {
+      if (line.at !== undefined && line.at > now()) await sleep((line.at - now()) * 1000);
+      if (!alive()) return;
+      focusLine(li);
+      // ketik secepat perlu supaya selesai sebelum baris bertimestamp berikutnya
+      const next = nextAt(li);
+      if (next !== undefined && chars) {
+        const budget = (next - now()) * (line.at !== undefined ? 0.7 : 0.5) * 1000;
+        spd = Math.max(12, Math.min(speed, budget / (chars * 1.35)));
+      }
+    } else {
+      focusLine(li);
+      await sleep(li === 0 ? 900 : 380); if (!alive()) return;
+    }
 
-    for (const [text, cls, color] of script[li]) {
+    for (const [text, cls, color] of line) {
       const span = document.createElement("span");
       span.className = cls;
       if (color) span.style.color = color;
@@ -275,22 +384,26 @@ async function play() {
         if (!alive()) return;
         span.textContent += ch;
         lastKey = performance.now();
-        let d = speed * (0.6 + Math.random() * 0.9);
-        if (ch === " ") d += speed * 0.6;
-        if (ch === '"') d += speed * 1.5;
+        let d = spd * (0.6 + Math.random() * 0.9);
+        if (ch === " ") d += spd * 0.25;
+        if (ch === '"') d += spd * 0.5;
         await sleep(d);
       }
     }
     // jeda setelah baris lirik agar terasa "dinyanyikan"
-    const isLyric = li >= 3 && li < script.length - 1;
+    const isLyric = script.lyricIdx.has(li);
     codeEl.classList.remove("typing");
-    await sleep(isLyric ? 1100 : 500); if (!alive()) return;
+    if (!TIMING) await sleep(isLyric ? 1100 : 500);
+    else if (line.at === undefined) await sleep(150);
+    if (!alive()) return;
     codeEl.classList.add("typing");
   }
   codeEl.classList.remove("typing");
 
   // Outro: kamera mundur, tampilkan seluruh function
-  await sleep(1200); if (!alive()) return;
+  if (script.endAt !== undefined && script.endAt > now()) await sleep((script.endAt - now()) * 1000);
+  else await sleep(1200);
+  if (!alive()) return;
   followCaret = false;
   [...codeEl.children].forEach((el) => { el._tb = 0; el._to = 1; el.classList.remove("active"); });
   Object.assign(target, {
@@ -314,8 +427,9 @@ function openEditor() { lyricsInput.value = lyrics.join("\n"); speedInput.value 
 document.getElementById("btnEdit").onclick = openEditor;
 document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
 document.getElementById("btnSave").onclick = () => {
-  const ls = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
-  lyrics = ls.length ? ls : DEFAULT_LYRICS;
+  const ls = lyricsInput.value.split("\n").map((s) => s.trim());
+  while (ls.length && !ls[ls.length - 1]) ls.pop();
+  lyrics = ls.some(Boolean) ? ls : DEFAULT_LYRICS;
   speed = Math.min(300, Math.max(10, Number(speedInput.value) || 70));
   localStorage.setItem(KEY_LYRICS, JSON.stringify(lyrics));
   localStorage.setItem(KEY_SPEED, String(speed));

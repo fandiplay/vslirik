@@ -1,4 +1,7 @@
-baris lirik pertama
-baris lirik kedua
-baris lirik ketiga
-baris lirik keempat
+Aitakatta(jika, kamu) {
+kamu.contoh("ganti dengan baris lirik")
+walau.gaya_bebas("nama object & method terserah")
+// komentar juga boleh
+jika.suka("teks di dalam kutip jadi string berwarna")
+teks biasa otomatis jadi hati.ungkap
+}
