@@ -1,0 +1,4 @@
+baris lirik pertama
+baris lirik kedua
+baris lirik ketiga
+baris lirik keempat

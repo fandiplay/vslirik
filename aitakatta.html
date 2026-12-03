@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aitakatta.ts</title>
+<style>
+  :root {
+    --kw: #c792ea; --fn: #6cb6ff; --obj: #f47f8f; --method: #5fb3e8;
+    --punc: #c8ccd4; --cmt: #5c6773; --type: #4ec9b0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: -apple-system, "Segoe UI", sans-serif; }
+
+  /* ---------- Stage (full screen or 9:16) ---------- */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    background: radial-gradient(ellipse at 55% 45%, #0d1626 0%, #070a10 55%, #000 100%);
+    perspective: 1400px; perspective-origin: 50% 45%;
+  }
+  body.vertical .stage { width: min(100vw, calc(100vh * 9 / 16)); }
+
+  .camera {
+    position: absolute; left: 50%; top: 46%;
+    transform-style: preserve-3d; transform-origin: 0 0; will-change: transform;
+  }
+
+  /* ---------- Editor plane ---------- */
+  .plane {
+    position: relative; width: 2600px; padding: 40px 0 160px;
+    background: linear-gradient(180deg, rgba(22,27,38,.92), rgba(13,17,25,.9) 40%, rgba(10,13,20,.0));
+    border-top: 1px solid rgba(255,255,255,.06);
+    -webkit-box-reflect: below -120px linear-gradient(transparent 55%, rgba(255,255,255,.18));
+  }
+  .titlebar { color: #5d6675; font-size: 26px; text-align: right; padding: 0 1200px 26px 0; letter-spacing: .3px; }
+  .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,.05); padding-left: 40px; }
+  .tab { display: flex; align-items: center; gap: 14px; color: #8a93a3; font-size: 28px; padding: 16px 26px; background: rgba(255,255,255,.03); border-top: 2px solid #3b82f6; }
+  .tab .x { color: #555e6c; margin-left: 14px; }
+  .ts { font: 700 17px/1 sans-serif; color: #cfe3ff; background: #3178c6; padding: 4px 6px; border-radius: 3px; }
+  .crumb { color: #8a93a3; font-size: 26px; padding: 16px 40px 34px; display: flex; gap: 14px; align-items: center; }
+  .crumb .f { color: var(--kw); font-style: italic; }
+  .crumb .fname { color: var(--fn); }
+
+  .code { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace; font-size: 66px; line-height: 104px; }
+  .line {
+    position: relative; white-space: pre; padding-left: 150px; min-height: 104px;
+  }
+  .line::before {
+    content: attr(data-n); position: absolute; left: 0; width: 100px; text-align: right;
+    color: #3a4250; font-size: 40px;
+  }
+  .line.active { background: rgba(255,255,255,.035); box-shadow: inset 0 1px rgba(255,255,255,.05), inset 0 -1px rgba(255,255,255,.05); }
+  .line.active::before { color: #8a93a3; }
+  .line span { text-shadow: 0 0 18px currentColor; }
+  .line .cmt { text-shadow: none; }
+
+  .kw { color: var(--kw); } .fn { color: var(--fn); } .obj { color: var(--obj); }
+  .method { color: var(--method); } .p { color: var(--punc); } .cmt { color: var(--cmt); font-style: italic; }
+  .type { color: var(--type); }
+
+  .caret {
+    display: inline-block; width: 6px; height: 78px; margin-left: 2px; vertical-align: -14px;
+    background: #fff; border-radius: 2px; box-shadow: 0 0 14px #fff, 0 0 40px rgba(160,200,255,.8);
+  }
+
+  /* ---------- Cinematic overlays ---------- */
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 35%, rgba(0,0,0,.55) 70%, #000 100%); }
+  .grain { position: absolute; inset: -50%; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  .glow { position: absolute; width: 60%; height: 50%; left: 30%; top: 20%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); filter: blur(30px); }
+  .fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+
+  /* ---------- UI ---------- */
+  .ui { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10; transition: opacity .3s; }
+  body.hide-ui .ui { opacity: 0; pointer-events: none; }
+  button { background: rgba(255,255,255,.08); color: #ddd; border: 1px solid rgba(255,255,255,.12); padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(6px); }
+  button:hover { background: rgba(255,255,255,.16); }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #444; font-size: 11px; z-index: 10; }
+  body.hide-ui .hint { opacity: 0; }
+  body.render .ui, body.render .hint { display: none; }
+  body.render .stage { width: 100vw; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 20; }
+  .modal.open { display: flex; }
+  .box { background: #161b24; border: 1px solid #2a3140; width: min(560px, 92vw); padding: 18px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; color: #ccc; }
+  .box strong { font-size: 14px; color: #fff; } .box p { font-size: 12px; color: #889; }
+  textarea { width: 100%; height: 240px; background: #0d1117; color: #ddd; border: 1px solid #2a3140; border-radius: 6px; font: 13px Consolas, monospace; padding: 10px; resize: vertical; outline: none; }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .row label { font-size: 12px; margin-right: auto; }
+  .row input { width: 64px; background: #0d1117; border: 1px solid #2a3140; color: #fff; padding: 4px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="glow"></div>
+  <div class="camera" id="camera">
+    <div class="plane" id="plane">
+      <div class="titlebar">aitakatta.ts — JKT48</div>
+      <div class="tabs"><div class="tab"><span class="ts">TS</span> aitakatta.ts <span class="x">×</span></div></div>
+      <div class="crumb">src › aitakatta.ts › <span class="f">ƒ</span> <span class="fname">aitakatta</span></div>
+      <div class="code" id="code"></div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+  <div class="grain" id="grain"></div>
+  <div class="fade" id="fade"></div>
+</div>
+
+<div class="ui">
+  <button id="btnEdit">✎ Lirik</button>
+  <button id="btnRatio">⇅ 9:16</button>
+  <button id="btnHide">◐ Hide UI</button>
+  <button id="btnPlay" class="primary">▶ Play</button>
+</div>
+<div class="hint">Space: play · E: edit lirik · V: 9:16 · H: hide UI — rekam pakai screen recorder</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <strong>Lirik</strong>
+    <p>Satu baris = satu baris lirik. Tiap baris jadi <code>hati.ungkap("…")</code> di dalam function. Disimpan di browser.</p>
+    <textarea id="lyricsInput" spellcheck="false"></textarea>
+    <div class="row">
+      <label>Kecepatan ketik (ms/huruf) <input id="speedInput" type="number" min="10" max="300"></label>
+      <button id="btnCancel">Batal</button>
+      <button id="btnSave" class="primary">Simpan & Play</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+ *  LIRIK — isi array ini dengan lirikmu, atau pakai tombol
+ *  "✎ Lirik" (tersimpan di localStorage).
+ * ========================================================= */
+const DEFAULT_LYRICS = [
+  "baris lirik pertama",
+  "baris lirik kedua",
+  "baris lirik ketiga",
+  "baris lirik keempat",
+];
+
+// Warna string bergantian per baris (oranye, hijau, pink, cyan)
+const STRING_COLORS = ["#f0b75a", "#8bd17c", "#f29ad8", "#7fd6e8"];
+
+const KEY_LYRICS = "aitakatta-cine-lyrics", KEY_SPEED = "aitakatta-cine-speed";
+const RENDER = !!window.__RENDER__;               // diset oleh render-video.js
+if (RENDER) document.body.classList.add("render", "vertical");
+let lyrics = RENDER && window.__LYRICS__ ? window.__LYRICS__ : load();
+let speed = (RENDER && window.__SPEED__) || Number(localStorage.getItem(KEY_SPEED)) || 70;
+let runId = 0;
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY_LYRICS)); if (Array.isArray(s) && s.length) return s; } catch (_) {}
+  return DEFAULT_LYRICS;
+}
+
+/* ---------- Kode yang akan diketik: array baris, tiap baris = token [teks, kelas, warna?] ---------- */
+function buildScript(lines) {
+  const L = [];
+  L.push([["// aitakatta.ts — dari hati, terbuka", "cmt"]]);
+  L.push([]);
+  L.push([["export ", "kw"], ["async ", "kw"], ["function ", "kw"], ["aitakatta", "fn"], ["(", "p"],
+          ["hati", "obj"], [": ", "p"], ["Hati", "type"], [") {", "p"]]);
+  lines.forEach((text, i) => {
+    const safe = text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    L.push([["  ", "p"], ["hati", "obj"], [".", "p"], ["ungkap", "method"], ["(", "p"],
+            ['"' + safe + '"', "str", STRING_COLORS[i % STRING_COLORS.length]], [");", "p"]], );
+  });
+  L.push([["}", "p"]]);
+  return L;
+}
+
+/* ---------- Kamera sinematik (lerp + drift) ---------- */
+const camera = document.getElementById("camera");
+const plane = document.getElementById("plane");
+const codeEl = document.getElementById("code");
+const cam = { x: 900, y: 300, s: 0.55, rx: 24, ry: -26, rz: -7 };
+const target = { ...cam };
+let caret = null;
+let followCaret = true;
+let lastKey = -1e9;
+const fadeEl = document.getElementById("fade");
+const grainEl = document.getElementById("grain");
+let fadeVal = 1, fadeTarget = 1, lastT = null;
+
+function tick(t) {
+  if (followCaret && caret && caret.isConnected) {
+    // caret sedikit ke kiri dari tengah agar ada ruang untuk teks berikutnya
+    const stageW = document.getElementById("stage").clientWidth;
+    target.x = caret.offsetLeft + caret.offsetParent.offsetLeft - (stageW * 0.18) / cam.s;
+    target.y = caret.offsetTop + caret.offsetParent.offsetTop + 50;
+  }
+  const dt = lastT === null ? 0.016 : Math.min(0.1, (t - lastT) / 1000);
+  lastT = t;
+  const k = 1 - Math.exp(-dt * 3.4);
+  for (const key in cam) cam[key] += (target[key] - cam[key]) * k;
+  const time = t / 1000;
+  // depth of field per baris
+  const kl = 1 - Math.exp(-dt * 5);
+  for (const el of codeEl.children) {
+    el._b += (el._tb - el._b) * kl; el._o += (el._to - el._o) * kl;
+    el.style.filter = el._b < 0.05 ? "none" : `blur(${el._b.toFixed(2)}px)`;
+    el.style.opacity = el._o.toFixed(3);
+  }
+  // fade hitam
+  fadeVal += (fadeTarget - fadeVal) * (1 - Math.exp(-dt * 2.6));
+  fadeEl.style.opacity = fadeVal.toFixed(3);
+  // kursor: nyala saat mengetik, berkedip saat diam
+  if (caret) caret.style.opacity = (t - lastKey < 500 || Math.floor(t / 530) % 2 === 0) ? 1 : 0;
+  // film grain
+  const g = Math.floor(time * 12);
+  grainEl.style.transform = `translate(${((g * 37) % 7) - 3}%, ${((g * 53) % 7) - 3}%)`;
+  const drx = Math.sin(time * 0.35) * 1.6, dry = Math.cos(time * 0.27) * 2.2, drz = Math.sin(time * 0.21) * 0.8;
+  camera.style.transform =
+    `scale(${cam.s}) rotateX(${cam.rx + drx}deg) rotateY(${cam.ry + dry}deg) rotateZ(${cam.rz + drz}deg) translate3d(${-cam.x}px, ${-cam.y}px, 0)`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Depth of field: baris jauh dari baris aktif makin blur ---------- */
+function focusLine(idx) {
+  [...codeEl.children].forEach((el, i) => {
+    const d = Math.abs(i - idx);
+    el._tb = d === 0 ? 0 : Math.min(8, d * 1.9 - 0.6);
+    el._to = d === 0 ? 1 : Math.max(0.25, 0.85 - d * 0.14);
+    el.classList.toggle("active", d === 0);
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------- Main sequence ---------- */
+async function play() {
+  const my = ++runId;
+  const alive = () => my === runId;
+  window.__done = false;
+
+  codeEl.innerHTML = "";
+  codeEl.classList.add("typing");
+  followCaret = true;
+  const zoom = Math.min(0.95, Math.max(0.5, document.getElementById("stage").clientWidth / 900));
+  Object.assign(target, { s: zoom, rx: 20, ry: -24, rz: -7 });
+  Object.assign(cam, { s: 0.6, rx: 30, ry: -34, rz: -10 });
+  fadeVal = fadeTarget = 1;
+  await sleep(300); if (!alive()) return;
+  fadeTarget = 0;
+
+  caret = document.createElement("span");
+  caret.className = "caret";
+
+  const script = buildScript(lyrics);
+  for (let li = 0; li < script.length; li++) {
+    const lineEl = document.createElement("div");
+    lineEl.className = "line";
+    lineEl.dataset.n = li + 1;
+    lineEl._b = 6; lineEl._o = 0; lineEl._tb = 0; lineEl._to = 1;
+    codeEl.appendChild(lineEl);
+    lineEl.appendChild(caret);
+    focusLine(li);
+    await sleep(li === 0 ? 900 : 380); if (!alive()) return;
+
+    for (const [text, cls, color] of script[li]) {
+      const span = document.createElement("span");
+      span.className = cls;
+      if (color) span.style.color = color;
+      lineEl.insertBefore(span, caret);
+      const indent = text.match(/^ */)[0];       // indentasi muncul instan (auto-indent)
+      span.textContent = indent;
+      for (const ch of text.slice(indent.length)) {
+        if (!alive()) return;
+        span.textContent += ch;
+        lastKey = performance.now();
+        let d = speed * (0.6 + Math.random() * 0.9);
+        if (ch === " ") d += speed * 0.6;
+        if (ch === '"') d += speed * 1.5;
+        await sleep(d);
+      }
+    }
+    // jeda setelah baris lirik agar terasa "dinyanyikan"
+    const isLyric = li >= 3 && li < script.length - 1;
+    codeEl.classList.remove("typing");
+    await sleep(isLyric ? 1100 : 500); if (!alive()) return;
+    codeEl.classList.add("typing");
+  }
+  codeEl.classList.remove("typing");
+
+  // Outro: kamera mundur, tampilkan seluruh function
+  await sleep(1200); if (!alive()) return;
+  followCaret = false;
+  [...codeEl.children].forEach((el) => { el._tb = 0; el._to = 1; el.classList.remove("active"); });
+  Object.assign(target, {
+    x: plane.offsetWidth * 0.32,
+    y: codeEl.offsetTop + codeEl.offsetHeight / 2,
+    s: Math.min(0.55, (window.innerHeight * 0.75) / (codeEl.offsetHeight + 300)),
+    rx: 14, ry: -16, rz: -4,
+  });
+  await sleep(5000); if (!alive()) return;
+  fadeTarget = 1;
+  await sleep(2000); if (!alive()) return;
+  window.__done = true;
+}
+
+/* ---------- UI ---------- */
+const modal = document.getElementById("modal");
+const lyricsInput = document.getElementById("lyricsInput");
+const speedInput = document.getElementById("speedInput");
+function openEditor() { lyricsInput.value = lyrics.join("\n"); speedInput.value = speed; modal.classList.add("open"); lyricsInput.focus(); }
+
+document.getElementById("btnEdit").onclick = openEditor;
+document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
+document.getElementById("btnSave").onclick = () => {
+  const ls = lyricsInput.value.split("\n").map((s) => s.trim()).filter(Boolean);
+  lyrics = ls.length ? ls : DEFAULT_LYRICS;
+  speed = Math.min(300, Math.max(10, Number(speedInput.value) || 70));
+  localStorage.setItem(KEY_LYRICS, JSON.stringify(lyrics));
+  localStorage.setItem(KEY_SPEED, String(speed));
+  modal.classList.remove("open");
+  play();
+};
+document.getElementById("btnPlay").onclick = play;
+document.getElementById("btnRatio").onclick = () => document.body.classList.toggle("vertical");
+document.getElementById("btnHide").onclick = () => document.body.classList.toggle("hide-ui");
+document.addEventListener("keydown", (e) => {
+  if (modal.classList.contains("open")) { if (e.key === "Escape") modal.classList.remove("open"); return; }
+  if (e.code === "Space") { e.preventDefault(); play(); }
+  else if (e.key === "e") openEditor();
+  else if (e.key === "v") document.body.classList.toggle("vertical");
+  else if (e.key === "h") document.body.classList.toggle("hide-ui");
+});
+
+play();
+</script>
+</body>
+</html>
