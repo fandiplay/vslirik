@@ -2,7 +2,7 @@
 
 Studio web untuk mengubah lirik lagu menjadi video **kinetic coding typography** bergaya editor VS Code di monitor OLED melengkung (9:16, siap TikTok). Satu player menangani seluruh katalog; tiap lagu cukup berupa data di `songs/<slug>/`.
 
-- Impor lagu dari YouTube (clipper-server), ambil lirik bertimestamp dari LRCLIB, sinkronkan per kata dengan Whisper.
+- Buat lagu manual dari file audio lokal + lirik tempelan dan sinkronisasi manual (tanpa Clipper). Impor YouTube tetap opsional melalui clipper-server.
 - AI mengubah lirik menjadi "kode" + arahan kamera; editor bisa mereview timing per frasa/kata.
 - Ekspor MP4 (H.264 + AAC) langsung di browser lewat WebCodecs, tanpa server render.
 
@@ -55,7 +55,7 @@ Semua rahasia dibaca dari `.env` di root (lihat [`.env.example`](.env.example)):
 | --- | --- |
 | `STUDIO_TOKEN` | Token fitur "Lagu baru" (min. 16 karakter) |
 | `LYRIC_AI_URL`, `LYRIC_AI_KEY`, `LYRIC_AI_MODEL` | Endpoint AI (OpenAI-compatible) pembuat lirik-kode |
-| `CLIPPER_URL`, `CLIPPER_TOKEN` | clipper-server (yt-dlp + LRCLIB + Whisper) |
+| `CLIPPER_URL`, `CLIPPER_TOKEN` | Opsional: clipper-server untuk impor YouTube saja; tidak dibutuhkan untuk audio lokal |
 | `WHISPER_URL`, `WHISPER_MODEL`, `WHISPER_KEY` | Whisper untuk "Sync pakai Whisper" |
 | `PORT`, `LRCLIB_URL` | Opsional |
 
