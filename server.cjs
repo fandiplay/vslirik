@@ -13,7 +13,7 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (_) { /* .env o
 const STUDIO_TOKEN = process.env.STUDIO_TOKEN || '';
 let importsPromise = null;
 function imports() {
-  importsPromise ??= import('./studio/server/imports.mjs').then(({ Imports }) => new Imports({
+  importsPromise ??= import('./studio/server/manual-imports.mjs').then(({ ManualImports }) => new ManualImports({
     clipper: { url: process.env.CLIPPER_URL, token: process.env.CLIPPER_TOKEN },
     ai: process.env.LYRIC_AI_KEY ? { url: process.env.LYRIC_AI_URL, key: process.env.LYRIC_AI_KEY, model: process.env.LYRIC_AI_MODEL } : null,
     stt: process.env.WHISPER_URL ? { url: process.env.WHISPER_URL, model: process.env.WHISPER_MODEL || 'large-v3-turbo', key: process.env.WHISPER_KEY } : null,
@@ -99,6 +99,15 @@ function readJson(req, limit = 256 * 1024) {
 
 // /api/imports…: POST butuh token; GET satu import cukup dengan id-nya (UUID acak).
 async function handleImports(req, res, url) {
+  if (url.pathname === '/api/imports/local') {
+    if (req.method !== 'POST') return sendJson(res, 405, { error: 'Metode tidak didukung' });
+    if (!authorized(req)) return sendJson(res, 401, { error: STUDIO_TOKEN.length < 16 ? 'STUDIO_TOKEN belum diatur in .env server' : 'Token studio salah' });
+    const body = await readJson(req, 112 * 1024 * 1024);
+    if (typeof body.data !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(body.data)) return sendJson(res, 400, { error: 'Data audio tidak valid.' });
+    const manager = await imports();
+    const item = await manager.startLocal({ filename: body.filename, buffer: Buffer.from(body.data, 'base64') });
+    return sendJson(res, 201, manager.view(item));
+  }
   const parts = url.pathname.split('/').slice(3); // ['', 'api', 'imports', id?, action?]
   const [id, action] = parts;
   if (id && !/^[0-9a-f-]{36}$/.test(id)) return sendJson(res, 404, { error: 'Import tidak ditemukan' });
