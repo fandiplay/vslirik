@@ -101,7 +101,7 @@ function readJson(req, limit = 256 * 1024) {
 async function handleImports(req, res, url) {
   if (url.pathname === '/api/imports/local') {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Metode tidak didukung' });
-    if (!authorized(req)) return sendJson(res, 401, { error: STUDIO_TOKEN.length < 16 ? 'STUDIO_TOKEN belum diatur in .env server' : 'Token studio salah' });
+    if (!authorized(req)) return sendJson(res, 401, { error: STUDIO_TOKEN.length < 16 ? 'STUDIO_TOKEN belum diatur di .env server' : 'Token studio salah' });
     const body = await readJson(req, 112 * 1024 * 1024);
     if (typeof body.data !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(body.data)) return sendJson(res, 400, { error: 'Data audio tidak valid.' });
     const manager = await imports();
