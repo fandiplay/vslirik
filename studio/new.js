@@ -55,6 +55,34 @@ import { wordTimeline } from './word-timing.js';
     localStorage.setItem(TOKEN_KEY, token); show('tokenBox', false); err('tokenError');
   };
 
+  $('localForm').onsubmit = async e => {
+    e.preventDefault(); err('localError');
+    if (!token) return askToken('Masukkan token dulu.');
+    const file = $('localAudio').files?.[0];
+    if (!file) return err('localError', 'Pilih file audio dulu.');
+    if (file.size > 80 * 1024 * 1024) return err('localError', 'Ukuran audio maksimal 80 MB.');
+    const button = $('localForm').querySelector('button');
+    button.disabled = true; button.textContent = 'Memproses audio…';
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const res = await fetch('../api/imports/local', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ filename: file.name, data: btoa(binary) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Gagal (${res.status})`);
+      item = data; lastLyricsKey = ''; slugEdited = false; location.hash = item.id;
+      $('songTitle').value = item.suggested?.title || '';
+      $('songArtist').value = '';
+      $('songSlug').value = slugify($('songTitle').value);
+      show('localBox', false); show('urlBox', false);
+      render();
+    } catch (error) { err('localError', error.message); }
+    finally { button.disabled = false; button.textContent = 'Gunakan audio'; }
+  };
+
   $('urlForm').onsubmit = async e => {
     e.preventDefault(); err('urlError');
     if (!token) return askToken('Masukkan token dulu.');
@@ -83,12 +111,12 @@ import { wordTimeline } from './word-timing.js';
     $('createBtn').disabled = busy;
     $('whisperSync').disabled = busy;
     err('whisperError', item.syncError);
-    if (item.status === 'error' && !item.lyrics) { err('urlError', item.error); show('urlBox'); return; }
+    if (item.status === 'error' && !item.lyrics) { err(item.source === 'local' ? 'localError' : 'urlError', item.error); show(item.source === 'local' ? 'localBox' : 'urlBox'); return; }
     if (!item.lyrics) return;
     loadDraft();
 
     show('reviewBox'); show('cutBox');
-    $('videoTitle').textContent = item.title ? `Video: ${item.title}` : '';
+    $('videoTitle').textContent = item.title ? `${item.source === 'local' ? 'Audio' : 'Video'}: ${item.title}` : '';
     if ($('audio').dataset.import !== item.id) {
       stopLoop(); $('audio').dataset.import = item.id;
       $('audio').src = `../api/imports/${item.id}/audio`;
@@ -375,7 +403,7 @@ import { wordTimeline } from './word-timing.js';
     show('urlBox');
     const id = location.hash.slice(1);
     if (/^[0-9a-f-]{36}$/.test(id)) {
-      try { item = await api(`/${id}`); render(); if (BUSY.includes(item.status)) watch(); return; }
+      try { item = await api(`/${id}`); show('localBox', false); show('urlBox', false); render(); if (BUSY.includes(item.status)) watch(); return; }
       catch (_) { location.hash = ''; }
     }
     show('urlBox');
