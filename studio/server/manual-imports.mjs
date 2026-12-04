@@ -2,9 +2,10 @@ import { Imports, slugify } from './imports.mjs';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
-const ROOT = path.resolve(new URL('../../', import.meta.url).pathname);
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const WORK = path.join(ROOT, '.work');
 const MAX_BYTES = 80 * 1024 * 1024;
 const ALLOWED = new Set(['.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg', '.opus']);
@@ -31,9 +32,15 @@ export class ManualImports extends Imports {
     if (active >= 2) throw Object.assign(new Error('Masih ada proses lain. Coba lagi sebentar lagi.'), { status: 429 });
     const id = randomUUID(), dir = path.join(WORK, id);
     await mkdir(dir, { recursive: true });
+    const upload = path.join(dir, 'upload' + ext);
     const track = path.join(dir, 'track.m4a');
-    await writeFile(track, buffer);
+    await writeFile(upload, buffer);
     try {
+      await new Promise((resolve, reject) => {
+        const child = spawn(this.ffmpeg, ['-hide_banner','-loglevel','error','-y','-i',upload,'-vn','-ac','2','-ar','44100','-c:a','aac','-b:a','192k',track]);
+        let error = ''; child.stderr.on('data', c => error += c);
+        child.on('error', reject); child.on('close', code => code === 0 ? resolve() : reject(new Error(error || 'FFmpeg gagal mengonversi audio.')));
+      });
       const duration = await probe(this.ffprobe, track);
       if (!Number.isFinite(duration) || duration < 5) throw new Error('Durasi audio tidak valid atau kurang dari 5 detik.');
       if (duration > 15 * 60) throw new Error('Audio terlalu panjang (maksimal 15 menit).');
