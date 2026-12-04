@@ -41,6 +41,16 @@ kbd{font:600 12px var(--font-mono);border:1px solid var(--line-strong);border-bo
     <p id="tokenError" class="ic-error" hidden></p>
   </section>
 
+  <section id="localBox" class="ic-panel">
+    <div class="ic-panel__head"><span class="ic-step">01</span><h2 class="ic-title ic-title--3">Buat video dari audio sendiri.</h2></div>
+    <p class="ic-muted">Tanpa YouTube dan tanpa Clipper. Unggah audio, lalu tempel lirik dan sinkronkan sendiri. Maksimal 80 MB dan 15 menit.</p>
+    <form id="localForm" class="ic-row">
+      <div class="ic-grow"><label class="ic-label" for="localAudio">File audio (MP3, WAV, M4A, AAC, FLAC, OGG)</label><input id="localAudio" class="ic-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus" required></div>
+      <button class="ic-btn ic-btn--primary">Gunakan audio</button>
+    </form>
+    <p id="localError" class="ic-error" hidden></p>
+  </section>
+
   <section id="urlBox" class="ic-panel" hidden>
     <div class="ic-panel__head"><span class="ic-step">01</span><h2 class="ic-title ic-title--3">Tempel link lagunya.</h2></div>
     <form id="urlForm" class="ic-row">
