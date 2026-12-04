@@ -352,7 +352,7 @@ export class Imports {
       await writeFile(path.join(tmp, 'lyrics.lrc'), inside.map(l => `[${stamp(l.time)}] ${l.text}`).join('\n') + '\n');
       const song = {
         title, artist, audio: 'audio.mp3', start: Math.round(start * 100) / 100, duration, lyrics: 'lyrics.txt',
-        source: { youtube: item.url, lyrics: item.lyrics?.source ?? 'manual', code: code.engine },
+        source: { ...(item.source === 'local' ? { audio: 'local-upload' } : { youtube: item.url }), lyrics: item.lyrics?.source ?? 'manual', code: code.engine },
       };
       if (review.lines.length || Object.keys(review.minutes).length) {
         song.review = 'review.json';
