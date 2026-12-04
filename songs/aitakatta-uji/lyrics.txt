@@ -1,0 +1,48 @@
+# Aitakatta (uji) — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 01:58.50
+@highlight suka
+@climax 02:58.62
+
+@cue
+[02:00.74] tak.pandai('ungkapkan');
+@cue
+[02:07.90] dalam.kataKata();
+@cue
+[02:13.38] lurus.kujalani('hidupku');
+@cue
+[02:16.92] dengan.caraku.kuakan();
+[02:19.08]   .terusBerlari('berlari');
+
+@cue impact=0.7 ac=berharga
+[02:27.36] kamu.berharga('lebih dari siapa pun');
+@cue zolly
+[02:32.42] try {
+[02:32.62]   kau.tolak('walau kau tolak');
+[02:34.61] } catch { tak.akanKusesali(); }
+@cue impact=0.7
+[02:36.88] kamu.berharga('lebih dari siapa pun');
+
+@cue wide
+[02:42.62] tadinya.kuingin.ungkapkan('rasa ini');
+
+@cue impact=0.8
+[02:47.58] if (ku.suka) {
+[02:49.25]   kan.kukatakan('suka');
+[02:51.88] }
+@cue zolly
+[02:53.50] tak.kututupi();
+[02:55.23] kukatakan('sejujurnya');
+@cue impact=0.9
+[02:58.62] if (ku.suka) {
+[03:00.27]   kan.kukatakan('suka');
+[03:02.85] }
+@cue ac=terbuka
+[03:03.20] dari.hatiku.terbuka();
+[03:05.69] kukatakan();
+
+@cue
+[03:07.20] la.la.la();
+@cue
+[03:09.10] la.la.la();
+[03:10.24]

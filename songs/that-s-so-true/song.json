@@ -1,0 +1,14 @@
+{
+  "title": "That’s So True",
+  "artist": "Gracie Abrams",
+  "audio": "audio.mp3",
+  "start": 0,
+  "duration": 159.01,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/BDHM8cyJQa8?si=qxeylga5LeFFmii-",
+    "lyrics": "lrclib",
+    "code": "plain"
+  },
+  "review": "review.json"
+}

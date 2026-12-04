@@ -1,0 +1,13 @@
+{
+  "title": "好きish",
+  "artist": "AKB48",
+  "audio": "audio.mp3",
+  "start": 57.69,
+  "duration": 28.31,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/IT2X9ZtjHoI?si=lPSpj4EFUY7P0EOg",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

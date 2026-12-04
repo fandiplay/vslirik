@@ -1,9 +1,11 @@
 {
-  "name": "demo-repo",
+  "name": "kinetic-studio-root",
   "version": "0.2.0",
-  "description": "A sample package.json",
+  "description": "Kinetic Studio — VS Code 3D kinetic coding typography untuk lirik lagu",
   "dependencies": {
-    "@primer/css": "17.0.1"
+    "@primer/css": "17.0.1",
+    "playwright": "^1.65.2"
   },
+  "private": true,
   "license": "MIT"
 }

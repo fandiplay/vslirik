@@ -1,0 +1,146 @@
+# The Script - "Hall Of Fame" — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:19.71
+@highlight name
+@climax 02:36.39
+
+@cue
+[00:21.07] you.canBe("greatest")
+[00:23.17]   .canBe("best");
+@cue
+[00:24.75] you.canBe("King Kong")
+[00:26.29]   .bangin("chest");
+@cue
+[00:27.57] you.can.beat.the.world
+[00:28.97]   .youCanWinThe("war");
+@cue
+[00:30.45] you.talkTo("God");
+[00:31.76]   .goBanging("door");
+@cue
+[00:33.21] you.throwHandsUp();
+[00:34.52] you.beatTheClock();
+@cue
+[00:35.97] you.can.move.a.mountain
+[00:37.68]   .youCanBreak("rocks");
+@cue
+[00:39.47] if (some.willCall) {
+[00:40.93]   call("practice");
+[00:42.17]   call("luck");
+[00:43.12] }
+@cue
+[00:43.47] youreGoingTo("history books");
+
+@cue wide impact=0.7
+[00:43.77] standing.inTheHallOf("Fame");
+@cue
+[00:44.07] world.gonnaKnow("name");
+@cue
+[00:44.37] youBurn.withBrightest("flame");
+@cue
+[00:44.67] world.gonnaKnow("name");
+@cue
+[00:44.97] youllBe.onTheWalls("Hall of Fame");
+
+@cue
+[00:45.27] you.goTheDistance();
+[00:45.50] you.runAMile();
+@cue ac=walkStraight
+[00:45.57] you.walkStraight("hell")
+[00:45.81]   .withA("smile");
+@cue
+[00:45.87] you.can.be.a.hero
+[00:46.04]   .youCanGetThe("gold");
+@cue
+[00:46.17] breakingAll("records");
+[00:48.42]   .neverBeBroke("broke");
+@cue
+[01:18.27] doIt.forYour("people");
+[01:19.75] doIt.forYour("pride");
+@cue zolly
+[01:21.31] are.you.ever.gonna.know
+[01:22.53]   .ifYouNeverEven("try");
+@cue
+[01:23.89] doIt("country");
+[01:25.40] doIt("name");
+@cue
+[01:26.85] theresGonnaBe("a day");
+[01:28.29]   .whenYoure();
+@cue
+[01:29.25] standing.inTheHallOf("Fame");
+@cue
+[01:33.97] world.gonnaKnow("name");
+@cue
+[01:37.87] youBurn.withBrightest("flame");
+@cue
+[01:42.31] world.gonnaKnow("name");
+@cue
+[01:49.67] youllBe.onTheWalls("Hall of Fame");
+@cue
+[02:00.46] youllBe.onWalls("Hall of Fame");
+
+@cue wide
+[02:03.81] be("students");
+[02:05.04] be("teachers");
+@cue
+[02:06.41] be("politicians");
+[02:07.26] be("preachers");
+[02:08.01] yeah("yeah");
+@cue
+[02:08.77] be("believers");
+[02:10.46] be("leaders");
+@cue
+[02:12.09] be("astronauts");
+[02:13.09] be("champions");
+@cue
+[02:14.19] be("truth seekers");
+@cue
+[02:15.63] be("students");
+[02:16.60] be("teachers");
+@cue
+[02:17.73] be("politicians");
+[02:18.84] be("preachers");
+[02:19.82] yeah("yeah");
+@cue
+[02:20.77] be("believers");
+[02:22.09] be("leaders");
+@cue
+[02:23.39] be("astronauts");
+[02:24.50] be("champions");
+@cue
+[02:25.69] standing.inTheHallOf("Fame");
+@cue impact=0.9
+[02:30.56] world.gonnaKnow("name");
+@cue
+[02:36.39] youBurn.withBrightest("flame");
+[02:39.79]   .oh("oh");
+@cue
+[02:42.12] world.gonnaKnow("name");
+@cue
+[02:46.58] youllBe.onTheWalls("Hall of Fame");
+
+@cue
+[02:50.08] you.canBe("greatest")
+[02:52.25]   .canBe("best");
+@cue
+[02:53.88] you.canBe("King Kong")
+[02:55.86]   .bangin("chest");
+@cue
+[02:57.48] you.can.beat.the.world
+[02:59.09]   .youCanWinThe("war");
+@cue
+[03:00.78] you.talkTo("God");
+[03:02.35]   .goBangin("door");
+@cue
+[03:03.98] you.throwHandsUp();
+[03:05.90] you.beatTheClock();
+@cue
+[03:07.98] you.can.move.a.mountain
+[03:09.69]   .youCanBreak("rocks");
+@cue
+[03:11.48] if (some.willCall) {
+[03:12.94]   call("practice");
+[03:14.18]   call("luck");
+[03:15.13] }
+@cue
+[03:15.48] youreGoingTo("history books");
+[03:16.75]

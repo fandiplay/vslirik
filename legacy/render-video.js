@@ -46,7 +46,7 @@ const times = timingFile
       .filter(Boolean).map((m) => toSec(m[1]))
   : null;
 if (timingFile) console.log(`⏱  ${times.length} timestamp dari ${timingFile}`);
-let lyricsFile = args[0] || "lyrics.txt";
+let lyricsFile = args[0] || "lyrics.example.txt";
 const outFile = args[1] || "aitakatta.mp4";
 
 if (!fs.existsSync(lyricsFile)) {

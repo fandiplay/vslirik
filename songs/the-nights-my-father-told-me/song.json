@@ -1,0 +1,13 @@
+{
+  "title": "the nights (my father told me)",
+  "artist": "Avicii",
+  "audio": "audio.mp3",
+  "start": 0.38,
+  "duration": 172.9,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/H78YW7ycuwI?si=Jos4KL17sHCeDDNx",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "lines": [
+    {
+      "time": 59.45,
+      "text": "Selalu sainganku terlihat seolah bersinar",
+      "words": [
+        {
+          "text": "Selalu",
+          "start": 59.45,
+          "end": 60.769999999999996,
+          "source": "whisper"
+        },
+        {
+          "text": "sainganku",
+          "start": 60.769999999999996,
+          "end": 62.370000000000005,
+          "source": "whisper"
+        },
+        {
+          "text": "terlihat",
+          "start": 62.370000000000005,
+          "end": 63.33,
+          "source": "whisper"
+        },
+        {
+          "text": "seolah",
+          "start": 63.33,
+          "end": 63.989999999999995,
+          "source": "whisper"
+        },
+        {
+          "text": "bersinar",
+          "start": 63.989999999999995,
+          "end": 64.71,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 66.27,
+      "text": "Impian ada di tengah peluh",
+      "words": [
+        {
+          "text": "Impian",
+          "start": 66.27,
+          "end": 67.61,
+          "source": "whisper"
+        },
+        {
+          "text": "ada",
+          "start": 67.61,
+          "end": 68.19,
+          "source": "whisper"
+        },
+        {
+          "text": "di",
+          "start": 68.19,
+          "end": 68.49,
+          "source": "whisper"
+        },
+        {
+          "text": "tengah",
+          "start": 68.49,
+          "end": 68.87,
+          "source": "whisper"
+        },
+        {
+          "text": "peluh",
+          "start": 68.87,
+          "end": 69.55,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 69.55,
+      "text": "Bagai bunga yang mekar secara perlahan",
+      "words": [
+        {
+          "text": "Bagai",
+          "start": 69.55,
+          "end": 70.35,
+          "source": "whisper"
+        },
+        {
+          "text": "bunga",
+          "start": 70.35,
+          "end": 70.75,
+          "source": "whisper"
+        },
+        {
+          "text": "yang",
+          "start": 70.75,
+          "end": 70.97,
+          "source": "whisper"
+        },
+        {
+          "text": "mekar",
+          "start": 70.97,
+          "end": 71.61,
+          "source": "whisper"
+        },
+        {
+          "text": "secara",
+          "start": 71.61,
+          "end": 72.69,
+          "source": "whisper"
+        },
+        {
+          "text": "perlahan",
+          "start": 72.69,
+          "end": 73.47,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 73.47,
+      "text": "Usaha keras itu tak akan mengkhianati",
+      "words": [
+        {
+          "text": "Usaha",
+          "start": 73.47,
+          "end": 74.42999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "keras",
+          "start": 74.42999999999999,
+          "end": 75.45,
+          "source": "whisper"
+        },
+        {
+          "text": "itu",
+          "start": 75.45,
+          "end": 75.91,
+          "source": "whisper"
+        },
+        {
+          "text": "tak",
+          "start": 75.94999999999999,
+          "end": 76.47,
+          "source": "whisper"
+        },
+        {
+          "text": "akan",
+          "start": 76.47,
+          "end": 77.19,
+          "source": "whisper"
+        },
+        {
+          "text": "mengkhianati",
+          "start": 77.19,
+          "end": 78.53,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 78.53,
+      "text": "Impian ada di tengah peluh",
+      "words": [
+        {
+          "text": "Impian",
+          "start": 78.53,
+          "end": 80.55,
+          "source": "whisper"
+        },
+        {
+          "text": "ada",
+          "start": 80.55,
+          "end": 81.19,
+          "source": "whisper"
+        },
+        {
+          "text": "di",
+          "start": 81.19,
+          "end": 81.50999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "tengah",
+          "start": 81.50999999999999,
+          "end": 81.85,
+          "source": "whisper"
+        },
+        {
+          "text": "peluh",
+          "start": 81.85,
+          "end": 82.73,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 82.73,
+      "text": "Selalu menunggu agar ia menguncup",
+      "words": [
+        {
+          "text": "Selalu",
+          "start": 82.73,
+          "end": 83.49,
+          "source": "whisper"
+        },
+        {
+          "text": "menunggu",
+          "start": 83.49,
+          "end": 84.17,
+          "source": "whisper"
+        },
+        {
+          "text": "agar",
+          "start": 84.17,
+          "end": 85.13,
+          "source": "whisper"
+        },
+        {
+          "text": "ia",
+          "start": 85.13,
+          "end": 85.67,
+          "source": "whisper"
+        },
+        {
+          "text": "menguncup",
+          "start": 85.67,
+          "end": 86.37,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 86.37,
+      "text": "Suatu hari pasti sampai harapan terkabul",
+      "words": [
+        {
+          "text": "Suatu",
+          "start": 86.37,
+          "end": 86.94999999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "hari",
+          "start": 86.94999999999999,
+          "end": 87.33,
+          "source": "whisper"
+        },
+        {
+          "text": "pasti",
+          "start": 87.33,
+          "end": 87.91,
+          "source": "whisper"
+        },
+        {
+          "text": "sampai",
+          "start": 87.91,
+          "end": 88.47,
+          "source": "whisper"
+        },
+        {
+          "text": "harapan",
+          "start": 88.47,
+          "end": 89.42999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "terkabul",
+          "start": 89.42999999999999,
+          "end": 92.19,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 92.19,
+      "text": "Lampu sorot yang ternyata",
+      "words": [
+        {
+          "text": "Lampu",
+          "start": 92.19,
+          "end": 92.78999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "sorot",
+          "start": 92.78999999999999,
+          "end": 92.78999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "yang",
+          "start": 92.78999999999999,
+          "end": 92.78999999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "ternyata",
+          "start": 92.78999999999999,
+          "end": 92.78999999999999,
+          "source": "whisper"
+        }
+      ]
+    }
+  ],
+  "minutes": {}
+}

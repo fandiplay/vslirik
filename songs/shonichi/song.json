@@ -1,0 +1,14 @@
+{
+  "title": "Shonichi",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 59.38,
+  "duration": 33.33,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/Zg46p9PdjV0?si=AUiCVWTO0VKBpPjZ",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  },
+  "review": "review.json"
+}

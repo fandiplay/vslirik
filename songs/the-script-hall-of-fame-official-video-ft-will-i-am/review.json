@@ -1,0 +1,1673 @@
+{
+  "lines": [
+    {
+      "time": 53.05,
+      "text": "Yeah, you could be the greatest, you can be the best",
+      "words": [
+        {
+          "text": "Yeah",
+          "start": 53.05,
+          "end": 53.589999999999996,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 53.769999999999996,
+          "end": 53.85,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 53.85,
+          "end": 54.05,
+          "source": "estimate"
+        },
+        {
+          "text": "be",
+          "start": 54.05,
+          "end": 54.23,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 54.23,
+          "end": 54.43,
+          "source": "whisper"
+        },
+        {
+          "text": "greatest",
+          "start": 54.43,
+          "end": 54.89,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 55.21,
+          "end": 55.29,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 55.29,
+          "end": 55.47,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 55.47,
+          "end": 55.629999999999995,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 55.629999999999995,
+          "end": 55.83,
+          "source": "whisper"
+        },
+        {
+          "text": "best",
+          "start": 55.83,
+          "end": 56.19,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 56.29,
+      "text": "You can be the King Kong bangin' on your chest",
+      "words": [
+        {
+          "text": "You",
+          "start": 56.29,
+          "end": 56.81,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 56.81,
+          "end": 56.97,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 56.97,
+          "end": 57.13,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 57.13,
+          "end": 57.35,
+          "source": "whisper"
+        },
+        {
+          "text": "King",
+          "start": 57.35,
+          "end": 57.65,
+          "source": "whisper"
+        },
+        {
+          "text": "Kong",
+          "start": 57.65,
+          "end": 57.99,
+          "source": "whisper"
+        },
+        {
+          "text": "bangin",
+          "start": 57.99,
+          "end": 58.35,
+          "source": "estimate"
+        },
+        {
+          "text": "on",
+          "start": 58.35,
+          "end": 58.63,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 58.63,
+          "end": 58.79,
+          "source": "whisper"
+        },
+        {
+          "text": "chest",
+          "start": 58.79,
+          "end": 59.21,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 59.3,
+      "text": "You could beat the world, you could beat the war",
+      "words": [
+        {
+          "text": "You",
+          "start": 59.3,
+          "end": 59.699999999999996,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 59.699999999999996,
+          "end": 59.879999999999995,
+          "source": "estimate"
+        },
+        {
+          "text": "beat",
+          "start": 59.879999999999995,
+          "end": 60.08,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 60.08,
+          "end": 60.239999999999995,
+          "source": "whisper"
+        },
+        {
+          "text": "world",
+          "start": 60.239999999999995,
+          "end": 60.67999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 61.019999999999996,
+          "end": 61.14,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 61.14,
+          "end": 61.28,
+          "source": "estimate"
+        },
+        {
+          "text": "beat",
+          "start": 61.28,
+          "end": 61.519999999999996,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 61.519999999999996,
+          "end": 61.67999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "war",
+          "start": 61.67999999999999,
+          "end": 61.67999999999999,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 62.19,
+      "text": "You could talk to God, go bangin' on his door",
+      "words": [
+        {
+          "text": "You",
+          "start": 62.650000000000006,
+          "end": 63.050000000000004,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 63.050000000000004,
+          "end": 63.230000000000004,
+          "source": "estimate"
+        },
+        {
+          "text": "talk",
+          "start": 63.230000000000004,
+          "end": 63.45,
+          "source": "whisper"
+        },
+        {
+          "text": "to",
+          "start": 63.45,
+          "end": 63.59,
+          "source": "whisper"
+        },
+        {
+          "text": "God",
+          "start": 63.59,
+          "end": 63.870000000000005,
+          "source": "whisper"
+        },
+        {
+          "text": "go",
+          "start": 64.03,
+          "end": 64.17,
+          "source": "whisper"
+        },
+        {
+          "text": "bangin",
+          "start": 64.17,
+          "end": 64.61,
+          "source": "estimate"
+        },
+        {
+          "text": "on",
+          "start": 64.61,
+          "end": 64.89,
+          "source": "whisper"
+        },
+        {
+          "text": "his",
+          "start": 64.89,
+          "end": 65.03,
+          "source": "whisper"
+        },
+        {
+          "text": "door",
+          "start": 65.03,
+          "end": 65.03,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 65.03,
+      "text": "You can throw your hands up, you can beat the clock (yeah)",
+      "words": [
+        {
+          "text": "You",
+          "start": 65.03,
+          "end": 65.47,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 65.47,
+          "end": 65.63,
+          "source": "whisper"
+        },
+        {
+          "text": "throw",
+          "start": 65.63,
+          "end": 65.85,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 65.85,
+          "end": 66.05,
+          "source": "whisper"
+        },
+        {
+          "text": "hands",
+          "start": 66.05,
+          "end": 66.47,
+          "source": "whisper"
+        },
+        {
+          "text": "up",
+          "start": 66.47,
+          "end": 66.69,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 66.81,
+          "end": 66.89,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 66.89,
+          "end": 67.07,
+          "source": "whisper"
+        },
+        {
+          "text": "beat",
+          "start": 67.07,
+          "end": 67.27,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 67.27,
+          "end": 67.44999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "clock",
+          "start": 67.44999999999999,
+          "end": 67.80999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "yeah",
+          "start": 67.80999999999999,
+          "end": 67.80999999999999,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 67.81,
+      "text": "You can move a mountain, you can break rocks",
+      "words": [
+        {
+          "text": "You",
+          "start": 67.81000000000002,
+          "end": 68.31000000000002,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 68.31000000000002,
+          "end": 68.47000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "move",
+          "start": 68.47000000000001,
+          "end": 68.71000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "a",
+          "start": 68.71000000000001,
+          "end": 68.89000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "mountain",
+          "start": 68.89000000000001,
+          "end": 69.29,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 69.57000000000001,
+          "end": 69.69000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 69.69000000000001,
+          "end": 69.89000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "break",
+          "start": 69.89000000000001,
+          "end": 70.19000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "rocks",
+          "start": 70.19000000000001,
+          "end": 70.65,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 70.65,
+      "text": "You could be a master, don't wait for luck",
+      "words": [
+        {
+          "text": "You",
+          "start": 70.65,
+          "end": 71.09000000000002,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 71.09000000000002,
+          "end": 71.29,
+          "source": "estimate"
+        },
+        {
+          "text": "be",
+          "start": 71.29,
+          "end": 71.47000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "a",
+          "start": 71.47000000000001,
+          "end": 71.65,
+          "source": "whisper"
+        },
+        {
+          "text": "master",
+          "start": 71.65,
+          "end": 72.13000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "don't",
+          "start": 72.49000000000001,
+          "end": 72.71000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "wait",
+          "start": 72.71000000000001,
+          "end": 72.91000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "for",
+          "start": 72.91000000000001,
+          "end": 73.15,
+          "source": "whisper"
+        },
+        {
+          "text": "luck",
+          "start": 73.15,
+          "end": 73.28999999999999,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 73.28999999999999,
+      "text": "Dedicate yourself and you gon' find yourself",
+      "words": [
+        {
+          "text": "Dedicate",
+          "start": 73.28999999999999,
+          "end": 73.99,
+          "source": "whisper"
+        },
+        {
+          "text": "yourself",
+          "start": 73.99,
+          "end": 74.46999999999998,
+          "source": "whisper"
+        },
+        {
+          "text": "and",
+          "start": 74.46999999999998,
+          "end": 74.67,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 74.67,
+          "end": 74.77,
+          "source": "whisper"
+        },
+        {
+          "text": "gon",
+          "start": 74.77,
+          "end": 74.94999999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "find",
+          "start": 74.94999999999999,
+          "end": 75.21,
+          "source": "whisper"
+        },
+        {
+          "text": "yourself",
+          "start": 75.21,
+          "end": 75.55,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 75.55,
+      "text": "Standing in the hall of fame (yeah)",
+      "words": [
+        {
+          "text": "Standing",
+          "start": 75.55000000000001,
+          "end": 75.97,
+          "source": "whisper"
+        },
+        {
+          "text": "in",
+          "start": 75.97,
+          "end": 76.25,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 76.25,
+          "end": 76.43,
+          "source": "whisper"
+        },
+        {
+          "text": "hall",
+          "start": 76.43,
+          "end": 76.75,
+          "source": "whisper"
+        },
+        {
+          "text": "of",
+          "start": 76.75,
+          "end": 76.95,
+          "source": "whisper"
+        },
+        {
+          "text": "fame",
+          "start": 76.95,
+          "end": 77.55000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "yeah",
+          "start": 77.55000000000001,
+          "end": 80.36,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 80.36,
+      "text": "And the world's gonna know your name (yeah)",
+      "words": [
+        {
+          "text": "And",
+          "start": 80.36,
+          "end": 80.78,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 80.78,
+          "end": 80.98,
+          "source": "whisper"
+        },
+        {
+          "text": "world's",
+          "start": 80.98,
+          "end": 81.56,
+          "source": "whisper"
+        },
+        {
+          "text": "gonna",
+          "start": 81.56,
+          "end": 81.78,
+          "source": "whisper"
+        },
+        {
+          "text": "know",
+          "start": 81.78,
+          "end": 82.06,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 82.06,
+          "end": 84.06,
+          "source": "estimate"
+        },
+        {
+          "text": "name",
+          "start": 84.06,
+          "end": 85.86,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 85.86,
+          "end": 85.86,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 85.86,
+      "text": "'Cause you burn with the brightest flame (yeah)",
+      "words": [
+        {
+          "text": "Cause",
+          "start": 85.86,
+          "end": 86.4225,
+          "source": "estimate"
+        },
+        {
+          "text": "you",
+          "start": 86.4225,
+          "end": 86.985,
+          "source": "estimate"
+        },
+        {
+          "text": "burn",
+          "start": 86.985,
+          "end": 87.5475,
+          "source": "estimate"
+        },
+        {
+          "text": "with",
+          "start": 87.5475,
+          "end": 88.11,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 88.11,
+          "end": 88.6725,
+          "source": "estimate"
+        },
+        {
+          "text": "brightest",
+          "start": 88.6725,
+          "end": 89.235,
+          "source": "estimate"
+        },
+        {
+          "text": "flame",
+          "start": 89.235,
+          "end": 89.7975,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 89.7975,
+          "end": 90.36,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 91.81,
+      "text": "And the world's gonna know your name (yeah)",
+      "words": [
+        {
+          "text": "And",
+          "start": 91.81,
+          "end": 92.34625,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 92.34625,
+          "end": 92.8825,
+          "source": "estimate"
+        },
+        {
+          "text": "world's",
+          "start": 92.8825,
+          "end": 93.41874999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "gonna",
+          "start": 93.41874999999999,
+          "end": 93.95499999999998,
+          "source": "estimate"
+        },
+        {
+          "text": "know",
+          "start": 93.95499999999998,
+          "end": 94.49124999999998,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 94.49124999999998,
+          "end": 95.02749999999997,
+          "source": "estimate"
+        },
+        {
+          "text": "name",
+          "start": 95.02749999999997,
+          "end": 95.56374999999997,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 95.56374999999997,
+          "end": 96.09999999999997,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 96.1,
+      "text": "And you'll be on the walls of the hall of fame",
+      "words": [
+        {
+          "text": "And",
+          "start": 96.1,
+          "end": 96.41818181818181,
+          "source": "estimate"
+        },
+        {
+          "text": "you'll",
+          "start": 96.41818181818181,
+          "end": 96.73636363636362,
+          "source": "estimate"
+        },
+        {
+          "text": "be",
+          "start": 96.73636363636362,
+          "end": 97.05454545454543,
+          "source": "estimate"
+        },
+        {
+          "text": "on",
+          "start": 97.05454545454543,
+          "end": 97.37272727272725,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 97.37272727272725,
+          "end": 97.69090909090906,
+          "source": "estimate"
+        },
+        {
+          "text": "walls",
+          "start": 97.69090909090906,
+          "end": 98.00909090909087,
+          "source": "estimate"
+        },
+        {
+          "text": "of",
+          "start": 98.00909090909087,
+          "end": 98.32727272727269,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 98.32727272727269,
+          "end": 98.4,
+          "source": "estimate"
+        },
+        {
+          "text": "hall",
+          "start": 98.4,
+          "end": 98.4,
+          "source": "estimate"
+        },
+        {
+          "text": "of",
+          "start": 98.4,
+          "end": 98.4,
+          "source": "estimate"
+        },
+        {
+          "text": "fame",
+          "start": 98.4,
+          "end": 98.4,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 98.4,
+      "text": "You can go the distance, you can run the mile",
+      "words": [
+        {
+          "text": "You",
+          "start": 98.4,
+          "end": 98.45800000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "can",
+          "start": 98.45800000000001,
+          "end": 98.51600000000002,
+          "source": "estimate"
+        },
+        {
+          "text": "go",
+          "start": 98.51600000000002,
+          "end": 98.57400000000003,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 98.57400000000003,
+          "end": 98.63200000000003,
+          "source": "estimate"
+        },
+        {
+          "text": "distance",
+          "start": 98.63200000000003,
+          "end": 98.69000000000004,
+          "source": "estimate"
+        },
+        {
+          "text": "you",
+          "start": 98.69000000000004,
+          "end": 98.74800000000005,
+          "source": "estimate"
+        },
+        {
+          "text": "can",
+          "start": 98.74800000000005,
+          "end": 98.80600000000005,
+          "source": "estimate"
+        },
+        {
+          "text": "run",
+          "start": 98.80600000000005,
+          "end": 98.86400000000006,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 98.86400000000006,
+          "end": 98.92200000000007,
+          "source": "estimate"
+        },
+        {
+          "text": "mile",
+          "start": 98.92200000000007,
+          "end": 98.98000000000008,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 101.47999999999999,
+      "text": "You can walk straight through hell with a smile",
+      "words": [
+        {
+          "text": "You",
+          "start": 101.47999999999999,
+          "end": 101.88,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 101.88,
+          "end": 102.1,
+          "source": "whisper"
+        },
+        {
+          "text": "walk",
+          "start": 102.1,
+          "end": 102.35999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "straight",
+          "start": 102.35999999999999,
+          "end": 102.65999999999998,
+          "source": "whisper"
+        },
+        {
+          "text": "through",
+          "start": 102.65999999999998,
+          "end": 103.03999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "hell",
+          "start": 103.03999999999999,
+          "end": 103.39999999999998,
+          "source": "whisper"
+        },
+        {
+          "text": "with",
+          "start": 103.39999999999998,
+          "end": 103.63999999999999,
+          "source": "whisper"
+        },
+        {
+          "text": "a",
+          "start": 103.63999999999999,
+          "end": 103.83999999999997,
+          "source": "whisper"
+        },
+        {
+          "text": "smile",
+          "start": 103.83999999999997,
+          "end": 104.21999999999998,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 104.22,
+      "text": "You could be the hero, you could get the gold",
+      "words": [
+        {
+          "text": "You",
+          "start": 104.22,
+          "end": 104.72,
+          "source": "whisper"
+        },
+        {
+          "text": "could",
+          "start": 104.72,
+          "end": 104.86,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 104.86,
+          "end": 105.06,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 105.06,
+          "end": 105.28,
+          "source": "whisper"
+        },
+        {
+          "text": "hero",
+          "start": 105.28,
+          "end": 105.7,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 105.7,
+          "end": 106.104,
+          "source": "estimate"
+        },
+        {
+          "text": "could",
+          "start": 106.104,
+          "end": 106.508,
+          "source": "estimate"
+        },
+        {
+          "text": "get",
+          "start": 106.508,
+          "end": 106.91199999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 106.91199999999999,
+          "end": 106.92,
+          "source": "estimate"
+        },
+        {
+          "text": "gold",
+          "start": 106.92,
+          "end": 106.92,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 106.92,
+      "text": "Breaking all the records they thought never could be broke",
+      "words": [
+        {
+          "text": "Breaking",
+          "start": 106.92,
+          "end": 107.32000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "all",
+          "start": 107.32000000000001,
+          "end": 107.72000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 107.72000000000001,
+          "end": 108.12000000000002,
+          "source": "estimate"
+        },
+        {
+          "text": "records",
+          "start": 108.12000000000002,
+          "end": 108.52000000000002,
+          "source": "estimate"
+        },
+        {
+          "text": "they",
+          "start": 108.52000000000002,
+          "end": 108.92000000000003,
+          "source": "estimate"
+        },
+        {
+          "text": "thought",
+          "start": 108.92000000000003,
+          "end": 109.32000000000004,
+          "source": "estimate"
+        },
+        {
+          "text": "never",
+          "start": 109.32000000000004,
+          "end": 109.72,
+          "source": "estimate"
+        },
+        {
+          "text": "could",
+          "start": 109.72,
+          "end": 109.72,
+          "source": "estimate"
+        },
+        {
+          "text": "be",
+          "start": 109.72,
+          "end": 109.72,
+          "source": "estimate"
+        },
+        {
+          "text": "broke",
+          "start": 109.72,
+          "end": 109.72,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 109.72,
+      "text": "Yeah, do it for your people, do it for your pride",
+      "words": [
+        {
+          "text": "Yeah",
+          "start": 109.72,
+          "end": 110.05636363636364,
+          "source": "estimate"
+        },
+        {
+          "text": "do",
+          "start": 110.05636363636364,
+          "end": 110.39272727272729,
+          "source": "estimate"
+        },
+        {
+          "text": "it",
+          "start": 110.39272727272729,
+          "end": 110.72909090909093,
+          "source": "estimate"
+        },
+        {
+          "text": "for",
+          "start": 110.72909090909093,
+          "end": 111.06545454545457,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 111.06545454545457,
+          "end": 111.40181818181821,
+          "source": "estimate"
+        },
+        {
+          "text": "people",
+          "start": 111.40181818181821,
+          "end": 111.73818181818186,
+          "source": "estimate"
+        },
+        {
+          "text": "do",
+          "start": 111.73818181818186,
+          "end": 112.0745454545455,
+          "source": "estimate"
+        },
+        {
+          "text": "it",
+          "start": 112.0745454545455,
+          "end": 112.41090909090914,
+          "source": "estimate"
+        },
+        {
+          "text": "for",
+          "start": 112.41090909090914,
+          "end": 112.52000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 112.52000000000001,
+          "end": 112.52000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "pride",
+          "start": 112.52000000000001,
+          "end": 112.52000000000001,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 112.52000000000001,
+      "text": "How're you ever gonna know if you never even try?",
+      "words": [
+        {
+          "text": "How're",
+          "start": 112.52000000000001,
+          "end": 112.816,
+          "source": "estimate"
+        },
+        {
+          "text": "you",
+          "start": 112.816,
+          "end": 113.112,
+          "source": "estimate"
+        },
+        {
+          "text": "ever",
+          "start": 113.112,
+          "end": 113.40799999999999,
+          "source": "estimate"
+        },
+        {
+          "text": "gonna",
+          "start": 113.40799999999999,
+          "end": 113.70399999999998,
+          "source": "estimate"
+        },
+        {
+          "text": "know",
+          "start": 113.70399999999998,
+          "end": 113.99999999999997,
+          "source": "estimate"
+        },
+        {
+          "text": "if",
+          "start": 113.99999999999997,
+          "end": 114.29599999999996,
+          "source": "estimate"
+        },
+        {
+          "text": "you",
+          "start": 114.29599999999996,
+          "end": 114.59199999999996,
+          "source": "estimate"
+        },
+        {
+          "text": "never",
+          "start": 114.59199999999996,
+          "end": 114.88799999999995,
+          "source": "estimate"
+        },
+        {
+          "text": "even",
+          "start": 114.88799999999995,
+          "end": 115.18399999999994,
+          "source": "estimate"
+        },
+        {
+          "text": "try",
+          "start": 115.18399999999994,
+          "end": 115.47999999999993,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 115.58,
+      "text": "Do it for your country, do it for your name",
+      "words": [
+        {
+          "text": "Do",
+          "start": 115.58,
+          "end": 115.61,
+          "source": "estimate"
+        },
+        {
+          "text": "it",
+          "start": 115.61,
+          "end": 115.64,
+          "source": "estimate"
+        },
+        {
+          "text": "for",
+          "start": 115.64,
+          "end": 115.67,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 115.67,
+          "end": 115.7,
+          "source": "estimate"
+        },
+        {
+          "text": "country",
+          "start": 115.7,
+          "end": 115.73,
+          "source": "estimate"
+        },
+        {
+          "text": "do",
+          "start": 115.73,
+          "end": 115.76,
+          "source": "estimate"
+        },
+        {
+          "text": "it",
+          "start": 115.76,
+          "end": 115.79,
+          "source": "estimate"
+        },
+        {
+          "text": "for",
+          "start": 115.79,
+          "end": 115.82000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 115.82000000000001,
+          "end": 115.85000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "name",
+          "start": 115.85000000000001,
+          "end": 115.88000000000001,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 118.38,
+      "text": "'Cause there gonna be a day when you're",
+      "words": [
+        {
+          "text": "Cause",
+          "start": 118.38000000000001,
+          "end": 118.58000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "there",
+          "start": 118.58000000000001,
+          "end": 118.70000000000002,
+          "source": "whisper"
+        },
+        {
+          "text": "gonna",
+          "start": 118.70000000000002,
+          "end": 118.92000000000002,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 118.92000000000002,
+          "end": 119.26,
+          "source": "whisper"
+        },
+        {
+          "text": "a",
+          "start": 119.26,
+          "end": 119.48,
+          "source": "whisper"
+        },
+        {
+          "text": "day",
+          "start": 119.48,
+          "end": 119.82000000000001,
+          "source": "whisper"
+        },
+        {
+          "text": "when",
+          "start": 119.82000000000001,
+          "end": 120.34,
+          "source": "whisper"
+        },
+        {
+          "text": "you're",
+          "start": 120.34,
+          "end": 120.56,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 120.78,
+      "text": "Standing in the hall of fame (yeah)",
+      "words": [
+        {
+          "text": "Standing",
+          "start": 120.78,
+          "end": 121.42285714285714,
+          "source": "estimate"
+        },
+        {
+          "text": "in",
+          "start": 121.42285714285714,
+          "end": 122.06571428571428,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 122.06571428571428,
+          "end": 122.70857142857142,
+          "source": "estimate"
+        },
+        {
+          "text": "hall",
+          "start": 122.70857142857142,
+          "end": 123.35142857142856,
+          "source": "estimate"
+        },
+        {
+          "text": "of",
+          "start": 123.35142857142856,
+          "end": 123.9942857142857,
+          "source": "estimate"
+        },
+        {
+          "text": "fame",
+          "start": 123.9942857142857,
+          "end": 124.63714285714283,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 124.63714285714283,
+          "end": 125.27999999999997,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 125.43,
+      "text": "And the world's gonna know your name (yeah)",
+      "words": [
+        {
+          "text": "And",
+          "start": 125.43,
+          "end": 125.9925,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 125.9925,
+          "end": 126.555,
+          "source": "estimate"
+        },
+        {
+          "text": "world's",
+          "start": 126.555,
+          "end": 127.1175,
+          "source": "estimate"
+        },
+        {
+          "text": "gonna",
+          "start": 127.1175,
+          "end": 127.68,
+          "source": "estimate"
+        },
+        {
+          "text": "know",
+          "start": 127.68,
+          "end": 128.2425,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 128.2425,
+          "end": 128.805,
+          "source": "estimate"
+        },
+        {
+          "text": "name",
+          "start": 128.805,
+          "end": 129.3675,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 129.3675,
+          "end": 129.93,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 131.3,
+      "text": "'Cause you burn with the brightest flame (yeah)",
+      "words": [
+        {
+          "text": "Cause",
+          "start": 131.3,
+          "end": 131.8625,
+          "source": "estimate"
+        },
+        {
+          "text": "you",
+          "start": 131.8625,
+          "end": 132.425,
+          "source": "estimate"
+        },
+        {
+          "text": "burn",
+          "start": 132.425,
+          "end": 132.9875,
+          "source": "estimate"
+        },
+        {
+          "text": "with",
+          "start": 132.9875,
+          "end": 133.55,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 133.55,
+          "end": 134.1125,
+          "source": "estimate"
+        },
+        {
+          "text": "brightest",
+          "start": 134.1125,
+          "end": 134.675,
+          "source": "estimate"
+        },
+        {
+          "text": "flame",
+          "start": 134.675,
+          "end": 135.2375,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 135.2375,
+          "end": 135.8,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 136.76,
+      "text": "And the world's gonna know your name (yeah)",
+      "words": [
+        {
+          "text": "And",
+          "start": 136.76,
+          "end": 137.3225,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 137.3225,
+          "end": 137.885,
+          "source": "estimate"
+        },
+        {
+          "text": "world's",
+          "start": 137.885,
+          "end": 138.4475,
+          "source": "estimate"
+        },
+        {
+          "text": "gonna",
+          "start": 138.4475,
+          "end": 139.01,
+          "source": "estimate"
+        },
+        {
+          "text": "know",
+          "start": 139.01,
+          "end": 139.5725,
+          "source": "estimate"
+        },
+        {
+          "text": "your",
+          "start": 139.5725,
+          "end": 140.135,
+          "source": "estimate"
+        },
+        {
+          "text": "name",
+          "start": 140.135,
+          "end": 140.6975,
+          "source": "estimate"
+        },
+        {
+          "text": "yeah",
+          "start": 140.6975,
+          "end": 141.26,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 141.27,
+      "text": "And you'll be on the walls of the hall of fame",
+      "words": [
+        {
+          "text": "And",
+          "start": 141.27,
+          "end": 141.58818181818182,
+          "source": "estimate"
+        },
+        {
+          "text": "you'll",
+          "start": 141.58818181818182,
+          "end": 141.90636363636364,
+          "source": "estimate"
+        },
+        {
+          "text": "be",
+          "start": 141.90636363636364,
+          "end": 142.22454545454545,
+          "source": "estimate"
+        },
+        {
+          "text": "on",
+          "start": 142.22454545454545,
+          "end": 142.54272727272726,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 142.54272727272726,
+          "end": 142.86090909090908,
+          "source": "estimate"
+        },
+        {
+          "text": "walls",
+          "start": 142.86090909090908,
+          "end": 143.1790909090909,
+          "source": "estimate"
+        },
+        {
+          "text": "of",
+          "start": 143.1790909090909,
+          "end": 143.4972727272727,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 143.4972727272727,
+          "end": 143.81545454545451,
+          "source": "estimate"
+        },
+        {
+          "text": "hall",
+          "start": 143.81545454545451,
+          "end": 144.13363636363633,
+          "source": "estimate"
+        },
+        {
+          "text": "of",
+          "start": 144.13363636363633,
+          "end": 144.45181818181814,
+          "source": "estimate"
+        },
+        {
+          "text": "fame",
+          "start": 144.45181818181814,
+          "end": 144.47,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 144.47,
+      "text": "Be a champion",
+      "words": [
+        {
+          "text": "Be",
+          "start": 144.47,
+          "end": 145.04999999999998,
+          "source": "estimate"
+        },
+        {
+          "text": "a",
+          "start": 145.04999999999998,
+          "end": 145.62999999999997,
+          "source": "estimate"
+        },
+        {
+          "text": "champion",
+          "start": 145.62999999999997,
+          "end": 146.20999999999995,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 146.21,
+      "text": "Be a champion",
+      "words": [
+        {
+          "text": "Be",
+          "start": 146.21,
+          "end": 147.27666666666667,
+          "source": "estimate"
+        },
+        {
+          "text": "a",
+          "start": 147.27666666666667,
+          "end": 148.34333333333333,
+          "source": "estimate"
+        },
+        {
+          "text": "champion",
+          "start": 148.34333333333333,
+          "end": 149.41,
+          "source": "estimate"
+        }
+      ]
+    },
+    {
+      "time": 149.71,
+      "text": "Be a champion",
+      "words": [
+        {
+          "text": "Be",
+          "start": 149.71,
+          "end": 150.64000000000001,
+          "source": "estimate"
+        },
+        {
+          "text": "a",
+          "start": 150.64000000000001,
+          "end": 151.57000000000002,
+          "source": "estimate"
+        },
+        {
+          "text": "champion",
+          "start": 151.57000000000002,
+          "end": 152.5,
+          "source": "estimate"
+        }
+      ]
+    }
+  ],
+  "minutes": {}
+}

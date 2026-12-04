@@ -1,0 +1,14 @@
+{
+  "title": "The Script - \"Hall Of Fame\"",
+  "artist": "The Script",
+  "audio": "audio.mp3",
+  "start": 19.71,
+  "duration": 177.34,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/3Kxf2dHlDpQ?si=UE3f8B5f4OaE2zRk",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  },
+  "review": "review.json"
+}

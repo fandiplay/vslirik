@@ -1,0 +1,115 @@
+# That’s So True — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:00.00
+
+@cue
+[00:00.51] i.could.go.and.read.your("mind");
+@cue
+[00:02.81] think.about.your.dumb
+[00:04.37]   .faceAllThe("time");
+@cue
+[00:06.01] living.in.your.glass.house
+[00:08.02]   .iMOutside("uh");
+@cue
+[00:09.48] looking.into.big.blue("eyes");
+@cue
+[00:11.64] did.it.just.to.hurt
+[00:12.98]   .meAndMakeMe("cry");
+@cue
+[00:14.54] smiling.through.it.all.yeah
+[00:16.53]   .thatSMy("life");
+@cue
+[00:17.94] you.re.an.idiot.now.i.m("sure");
+@cue
+[00:21.16] now.i.m("positive");
+@cue
+[00:22.78] i.should.go.and.warn("her");
+@cue
+[00:26.65] ooh.bet.you.re.thinking
+[00:29.30]   .sheSSo("cool");
+@cue
+[00:32.85] kicking.back.on.your("couch");
+@cue
+[00:35.05] making.eyes.from.across.the("room");
+@cue
+[00:37.75] wait.i.think.i.ve.been.there.too("ooh");
+@cue
+[00:45.04] what.d.she.do.to.get.you.off.uh("huh");
+@cue
+[00:47.64] taking.down.her.hair.like.oh.my("god");
+@cue
+[00:50.44] taking.off.your.shirt
+[00:51.97]   .iDidThat("once");
+@cue
+[00:53.44] or.twice("uh");
+@cue
+[00:54.34] no.i.know.i.know.off.uh("huh");
+@cue
+[00:56.34] but.i.think.i.like.her.she.s.so("fun");
+@cue
+[00:58.94] wait.i.think.i.hate.her
+[00:59.95]   .iMNotThat("evolved");
+@cue
+[01:01.06] i.m.sorry.she.s
+[01:02.49]   .missingItSadSad("boy");
+@cue
+[01:04.92] not.my.business.but.i.had.to.warn("ya");
+@cue
+[01:11.08] ooh.bet.you.re.thinking
+[01:13.73]   .sheSSo("cool");
+@cue
+[01:17.24] kicking.back.on.your("couch");
+@cue
+[01:19.44] making.eyes.from.across.the("room");
+@cue
+[01:22.10] wait.i.think.i.ve.been.there.too("ooh");
+@cue
+[01:24.34] ooh.ooh.you.ve.got.me.thinking
+[01:26.94]   .sheSSoCoolOoh("ooh");
+@cue
+[01:34.90] but.i.know.what.i("know");
+@cue
+[01:36.36] and.you.re.just.another("dude");
+@cue
+[01:40.60] ooh.that.s.so.true("ooh");
+@cue
+[01:46.26] made.it.out.alive.but
+[01:47.21]   .iThinkILost("it");
+@cue
+[01:48.22] said.that.i.was.fine
+[01:49.14]   .saidItFromMy("coffin");
+@cue
+[01:50.40] remember.how.i.died
+[01:51.23]   .whenYouStarted("walking");
+@cue
+[01:52.56] that.s.my.life.that.s.my("life");
+@cue
+[01:55.10] i.put.up.a.fight
+[01:55.80]   .takingOutMy("earrings");
+@cue
+[01:57.04] don.t.you.know.the.vibe
+[01:57.96]   .donTYouKnowThe("feeling");
+@cue
+[01:59.20] you.should.spend.the.night
+[02:00.23]   .catchMeOnYour("ceiling");
+@cue
+[02:01.40] that.s.your.prize.that
+[02:02.87]   .sYourPrize("well");
+@cue
+[02:04.36] mm.bet.you.re.thinking.she.s.so("cool");
+@cue
+[02:10.48] kicking.back.on.your("couch");
+@cue
+[02:11.90] making.eyes.from.across.the("room");
+@cue
+[02:15.20] wait.i.think.i.ve.been.there.too("ooh");
+@cue
+[02:21.19] oh.ooh.ooh.you.ve.got.me
+[02:23.31]   .thinkingSheSSoCool("ooh");
+@cue
+[02:27.86] but.i.know.what.i("know");
+@cue
+[02:29.44] and.you.re.just.another("dude");
+@cue
+[02:30.58] ooh.that.s.so.true.ooh.ooh("oh");
+[02:35.08]

@@ -1,0 +1,13 @@
+{
+  "title": "Grand Escape",
+  "artist": "RADWIMPS feat. Toko Miura",
+  "audio": "audio.mp3",
+  "start": 281.18,
+  "duration": 39.6,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/saDmN2f3HI0?si=Tv-G-dKUIhoRsOqq",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

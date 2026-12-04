@@ -1,0 +1,96 @@
+# The Script - Hall of Fame (Official Video) ft. will.i.am — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:53.05
+@highlight fame
+@climax 02:00.78
+
+@cue
+[00:53.05] yeah.youCouldBe('greatest');
+[00:54.93] you.canBe('best');
+@cue
+[00:56.29] you.canBe('King Kong');
+[00:57.69] bangin.on.your('chest');
+@cue
+[00:59.30] you.couldBeat('world');
+[01:00.73] you.couldBeat('war');
+@cue
+[01:02.19] you.couldTalk.toGod();
+[01:03.48] go.bangin.onHis('door');
+@cue
+[01:05.03] you.canThrow.yourHandsUp();
+[01:06.32] you.canBeat('clock');
+[01:07.33] yeah();
+@cue
+[01:07.81] you.canMove('a mountain');
+[01:09.27] you.canBreak('rocks');
+@cue wide
+[01:10.65] you.couldBe('a master');
+[01:11.95] dont.wait.for('luck');
+@cue
+[01:13.29] dedicate.yourself();
+[01:14.23] you.gon.find('yourself');
+
+@cue impact=0.6
+[01:15.55] standing.inTheHallOf('fame');
+[01:19.18] yeah();
+@cue impact=0.7
+[01:20.36] and.theWorld.gonna.know('your name');
+[01:24.14] yeah();
+@cue
+[01:25.86] cause.you.burn('brightest flame');
+[01:29.59] yeah();
+@cue
+[01:31.81] and.theWorld.gonna.know('your name');
+[01:35.29] yeah();
+@cue ac=onTheWalls
+[01:36.10] and.youll.be.onTheWalls()
+[01:37.32]   .ofTheHall('fame');
+
+@cue
+[01:38.40] you.canGo('the distance');
+[01:39.95] you.canRun('the mile');
+@cue zolly
+[01:41.48] you.canWalk.straightThrough('hell')
+[01:43.22]   .with('a smile');
+@cue
+[01:44.22] you.couldBe('the hero');
+[01:45.47] you.couldGet('the gold');
+@cue ac=allTheRecords
+[01:46.92] breaking.allTheRecords();
+[01:48.01] they.thought.never.couldBe('broke');
+@cue
+[01:49.72] yeah.doIt.forYour('people');
+[01:51.20] doIt.forYour('pride');
+@cue
+[01:52.52] howre.you.everGonna.know();
+[01:54.03] you.never.evenTry('try');
+@cue
+[01:55.58] doIt.forYour('country');
+[01:56.99] doIt.forYour('name');
+@cue wide
+[01:58.38] cause.there.gonna.beA('day');
+[01:59.93] when.youre();
+
+@cue zolly impact=1
+[02:00.78] standing.inTheHallOf('fame');
+[02:04.41] yeah();
+@cue
+[02:05.43] and.theWorld.gonna.know('your name');
+[02:09.21] yeah();
+@cue
+[02:11.30] cause.you.burn('brightest flame');
+[02:15.03] yeah();
+@cue
+[02:16.76] and.theWorld.gonna.know('your name');
+[02:20.43] yeah();
+@cue
+[02:21.27] and.youll.be.onTheWalls()
+[02:23.00]   .ofTheHall('fame');
+
+@cue impact=0.8
+[02:24.47] be.aChampion();
+@cue
+[02:26.21] be.aChampion();
+@cue
+[02:29.71] be.aChampion();
+[02:32.15]

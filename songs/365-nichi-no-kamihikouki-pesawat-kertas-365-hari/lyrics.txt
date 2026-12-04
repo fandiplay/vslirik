@@ -1,0 +1,27 @@
+# 365 Nichi No Kamihikouki Pesawat Kertas 365 Hari — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 01:14.44
+@highlight terbang
+@climax 01:43.89
+
+@cue
+[01:15.76] sekuatTenaga.dengan("hembusan angin");
+@cue ac=terbang
+[01:21.44] terusMelaju.terbang();
+@cue
+[01:24.90] jangan.bandingkan("jarak terbangnya");
+@cue
+[01:29.44] tapiBagaimana.dan("apa yang dilalui");
+
+@cue
+[01:34.60] if (karenaItulah) {
+[01:36.59]   satuHal.yg("penting");
+[01:38.90] }
+@cue wide
+[01:39.80] slalu.sesuai("kata hati");
+
+@cue zolly impact=1
+[01:43.89] "365日";
+@cue ac=terlihat
+[01:59.65] di.saat.terlihat("bintang bintang");
+[02:03.87]

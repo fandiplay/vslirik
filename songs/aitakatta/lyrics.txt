@@ -1,0 +1,35 @@
+# Aitakatta — kode kinetik; lirik asli ada di lyrics.lrc.
+@start 01:59.80
+@audio audio.mp3
+@audio-offset 01:59.80
+@jeda 0
+
+[02:02.80] tak.pandai("ungkapkan");
+[02:07.84] dalam.kataKata();
+
+[02:12.82] lurus.kujalani(hidupku);
+[02:17.27] dengan(caraku).kuAkan.terusBerlari();
+
+[02:27.81] kamu.berharga("lebih dari siapa pun");
+
+[02:32.84] try {
+[02:33.00]   "Walau kau tolak,";
+[02:34.60] } catch {
+[02:35.00]   "tak akan kusesali";
+[02:37.20] }
+
+[02:37.82] kamu.berharga("lebih dari siapa pun");
+[02:42.64] tadinya.kuingin.ungkapkan("rasa ini");
+
+[02:47.71] if (ku.suka) {
+[02:49.45]   kan.kukatakan("suka");
+[02:51.90] }
+[02:52.74] tak.kututupi();
+[02:54.30] ku.katakan("sejujurnya");
+
+[02:57.88] if (ku.suka) {
+[02:59.35]   kan.kukatakan("suka");
+[03:02.15] }
+
+[03:02.70] dari(hatiku).terbuka.kukatakan();
+[03:10.70]

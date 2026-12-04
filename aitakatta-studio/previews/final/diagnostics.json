@@ -1,0 +1,115 @@
+{
+  "errors": [],
+  "frames": [
+    {
+      "t": 4.8,
+      "finite": true,
+      "activeLine": 1,
+      "activeText": "tak.pandai(\"ungkapkan\");",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": []
+    },
+    {
+      "t": 9.8,
+      "finite": true,
+      "activeLine": 2,
+      "activeText": "dalam.kataKata();",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": []
+    },
+    {
+      "t": 14.8,
+      "finite": true,
+      "activeLine": 4,
+      "activeText": "lurus.kujalani(hidupku);",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": []
+    },
+    {
+      "t": 21.8,
+      "finite": true,
+      "activeLine": 5,
+      "activeText": "dengan(caraku).kuAkan.terusBerlari();",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": []
+    },
+    {
+      "t": 28.85,
+      "finite": true,
+      "activeLine": 7,
+      "activeText": "kamu.berharga(\"lebih dari siapa pun\");",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": [
+        7
+      ]
+    },
+    {
+      "t": 35.9,
+      "finite": true,
+      "activeLine": 12,
+      "activeText": "\"tak akan kusesali\";",
+      "scrollY": 0,
+      "lastLineWorldY": -675,
+      "autocomplete": []
+    },
+    {
+      "t": 40.2,
+      "finite": true,
+      "activeLine": 15,
+      "activeText": "kamu.berharga(\"lebih dari siapa pun\");",
+      "scrollY": 24.99994659423828,
+      "lastLineWorldY": -650.0000534057617,
+      "autocomplete": []
+    },
+    {
+      "t": 45.9,
+      "finite": true,
+      "activeLine": 16,
+      "activeText": "tadinya.kuingin.ungkapkan(\"rasa ini\");",
+      "scrollY": 50,
+      "lastLineWorldY": -625,
+      "autocomplete": []
+    },
+    {
+      "t": 48.8,
+      "finite": true,
+      "activeLine": 18,
+      "activeText": "if (ku.suka) {",
+      "scrollY": 99.75435638427734,
+      "lastLineWorldY": -575.2456436157227,
+      "autocomplete": []
+    },
+    {
+      "t": 60.8,
+      "finite": true,
+      "activeLine": 25,
+      "activeText": "kan.kukatakan(\"suka\");",
+      "scrollY": 274.98553466796875,
+      "lastLineWorldY": -400.01446533203125,
+      "autocomplete": []
+    },
+    {
+      "t": 66.9,
+      "finite": true,
+      "activeLine": 28,
+      "activeText": "dari(hatiku).terbuka.kukatakan();",
+      "scrollY": 350,
+      "lastLineWorldY": -325,
+      "autocomplete": []
+    },
+    {
+      "t": 69.5,
+      "finite": true,
+      "activeLine": 28,
+      "activeText": "dari(hatiku).terbuka.kukatakan();",
+      "scrollY": 350,
+      "lastLineWorldY": -325,
+      "autocomplete": []
+    }
+  ]
+}

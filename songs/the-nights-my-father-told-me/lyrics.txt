@@ -1,0 +1,148 @@
+# the nights (my father told me) — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:00.38
+@highlight father
+@climax 02:16.54
+
+@cue
+[00:01.88] hey();
+
+@cue
+[00:03.47] onceUponA.youngerYear();
+@cue
+[00:04.94] whenAll.ourShadows()
+[00:05.95]   .disappeared();
+@cue
+[00:06.86] the.animalsInside();
+[00:08.83]   .cameOut.toPlay();
+@cue
+[00:10.75] wentFace.toFace();
+[00:11.57]   .withAll.ourFears();
+@cue
+[00:12.64] learned.ourLessons();
+[00:13.52]   .through.theTears();
+@cue
+[00:14.50] madeMemories.weKnew();
+[00:16.22]   .wouldNever.fade();
+
+@cue impact=0.7
+[00:17.86] oneDay.myFather.heToldMe();
+[00:19.76] dontLet.itSlipAway("away");
+@cue
+[00:21.81] he.tookMe.inHisArms();
+[00:23.90]   .iHeard.himSay();
+@cue ac=liveFor
+[00:25.67] whenYou.getOlder();
+[00:27.11]   .wildHeart.liveFor("youngerDays");
+@cue
+[00:29.83] thinkOf.me();
+[00:30.94]   .ifEver.youreAfraid();
+@cue
+[00:32.98] he.said("oneDay");
+[00:34.32]   .youllLeave.thisWorldBehind();
+@cue
+[00:36.71] so.liveALife();
+[00:38.42]   .youWill.remember();
+@cue
+[00:40.84] myFather.toldMe();
+[00:42.31]   .whenI.wasJust.aChild();
+
+@cue zolly impact=0.9
+[00:44.42] these.areThe.nightsThat();
+[00:46.36]   .neverDie("nights");
+@cue
+[00:48.01] myFather.toldMe();
+
+@cue
+[00:51.66] hey.hey();
+@cue
+[00:55.46] hey.hey();
+@cue
+[00:58.85] hey.hey();
+@cue
+[01:06.91] hey.hey();
+@cue
+[01:10.67] hey.hey();
+@cue
+[01:14.52] hey.hey();
+@cue
+[01:18.59] hey.hey();
+
+@cue wide
+[01:19.04] whenThunderclouds.startPouringDown();
+@cue
+[01:21.52] light.aFire.theyCantPutOut();
+@cue
+[01:23.37] carveYourName();
+[01:24.54]   .intoThose.shiningStars();
+@cue
+[01:26.59] he.said("go");
+[01:27.25]   .ventureFar.beyondTheShores();
+@cue
+[01:28.80] dontForsake.thisLife();
+[01:30.06]   .ofYours();
+@cue
+[01:30.81] iLl.guideYou.home();
+[01:32.16]   .noMatter.whereYouAre();
+
+@cue impact=0.8
+[01:33.92] oneDay.myFather.heToldMe();
+[01:36.00] dontLet.itSlipAway("away");
+@cue
+[01:38.22] whenI.wasJust.aKid();
+[01:40.17]   .iHeard.himSay();
+@cue
+[01:41.90] whenYou.getOlder();
+[01:43.24]   .wildHeart.liveFor("youngerDays");
+@cue
+[01:45.79] thinkOf.me();
+[01:47.02]   .ifEver.youreAfraid();
+@cue
+[01:49.26] he.said("oneDay");
+[01:50.48]   .youllLeave.thisWorldBehind();
+@cue
+[01:52.66] so.liveALife();
+[01:54.43]   .youWill.remember();
+@cue
+[01:56.94] myFather.toldMe();
+[01:58.36]   .whenI.wasJust.aChild();
+@cue
+[02:00.41] these.areThe.nightsThat();
+[02:02.51]   .neverDie("nights");
+@cue
+[02:04.27] myFather.toldMe();
+
+@cue
+[02:08.01] hey.hey();
+@cue
+[02:11.82] hey.hey();
+@cue
+[02:15.45] hey.hey();
+@cue impact=1
+[02:16.54] these.areThe.nightsThat();
+[02:18.02]   .neverDie("nights");
+@cue
+[02:19.31] myFather.toldMe();
+@cue
+[02:23.55] hey.hey();
+@cue
+[02:27.38] hey.hey();
+
+@cue wide impact=0.8
+[02:28.63] ooh.whoa("oh").oh.oh();
+@cue
+[02:31.56] hey.hey();
+@cue
+[02:34.95] hey();
+@cue
+[02:38.39] hey.hey();
+@cue
+[02:42.12] hey.hey();
+@cue
+[02:43.77] ooh.whoa("oh").oh.oh();
+@cue
+[02:46.77] hey.hey();
+
+@cue
+[02:50.25] myFather.toldMe();
+[02:52.98]

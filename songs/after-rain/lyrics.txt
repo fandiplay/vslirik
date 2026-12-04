@@ -1,0 +1,26 @@
+# After Rain — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:43.60
+@highlight hujan
+@climax 01:13.60
+
+@cue
+[00:45.31] meskiDibasahi('hujan');
+[00:48.03] lihat.keAtas();
+@cue
+[00:51.32] apaYangParaPohon.pikirkan();
+@cue zolly
+[00:58.96] setelahDiri('menangis');
+
+@cue
+[01:03.86] dibanding.tadi();
+[01:05.68] bisaKu.tersenyum('lagi');
+@cue wide
+[01:08.92] segelapApapun.harimu();
+
+@cue impact=1 ac=pastiAda
+[01:13.60] dariTengahAwan('hujan')
+[01:15.45]   .pastiAda().langitPenuh('angan');
+@cue
+[01:18.66] tidakBisa.lagi('cahaya');
+[01:19.24]

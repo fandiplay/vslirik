@@ -1,0 +1,13 @@
+{
+  "title": "Langit Biru Cinta Searah",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 69.99,
+  "duration": 42.5,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/Ww4UWCbo18E?si=-_WqQY80RK8jehgy",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

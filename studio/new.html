@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buat lagu baru — Kinetic Studio</title>
+<link rel="stylesheet" href="irengcloud.css">
+<style>
+#lyricsEditor{min-height:340px}
+audio{width:100%;margin:4px 0 0}
+.results{margin-top:8px}
+.done a{font-weight:600}
+.sync{border:1px solid var(--accent);border-radius:var(--radius-lg);padding:20px 22px;margin-top:16px;background:var(--sand)}
+.sync__now{font:650 28px/1.2 var(--font-serif);letter-spacing:-.28px;color:var(--ink);margin:8px 0}
+.sync__prev,.sync__next{color:var(--muted);font-size:15px;margin:0;min-height:1.4em}
+.sync__buttons{display:flex;gap:8px;flex-wrap:wrap}
+kbd{font:600 12px var(--font-mono);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--surface);color:var(--ink)}
+.cut{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cut__field{display:flex;gap:8px}.cut__field .ic-input{flex:1;min-width:0}
+@media(max-width:560px){.cut{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="ic-header">
+  <a class="ic-header__brand" href="../"><span class="ic-mark" aria-hidden="true">&lt;/&gt;</span>Kinetic Studio</a>
+  <a class="ic-btn ic-btn--ghost ic-btn--sm" href="../">Daftar lagu</a>
+</header>
+<main class="ic-page">
+  <section class="ic-hero">
+    <div class="ic-accent-bar" aria-hidden="true"></div>
+    <p class="ic-eyebrow">Baru</p>
+    <h1 class="ic-title ic-title--1">Dari link YouTube jadi video lirik-kode.</h1>
+    <p class="ic-lead">Audio diunduh, lirik dicari di LRCLIB, kamu menyinkronkan baris yang belum pas, lalu AI menulis kodenya.</p>
+  </section>
+
+  <section id="tokenBox" class="ic-panel" hidden>
+    <div class="ic-panel__head"><h2 class="ic-title ic-title--3">Token studio.</h2></div>
+    <p class="ic-muted">Cukup sekali; disimpan di browser ini. Nilainya ada di <code>STUDIO_TOKEN</code> pada <code>.env</code> server.</p>
+    <div class="ic-row">
+      <div class="ic-grow"><label class="ic-label" for="tokenInput">Token</label><input id="tokenInput" class="ic-input" type="password" autocomplete="off"></div>
+      <button id="tokenSave" class="ic-btn ic-btn--primary">Simpan token</button>
+    </div>
+    <p id="tokenError" class="ic-error" hidden></p>
+  </section>
+
+  <section id="urlBox" class="ic-panel" hidden>
+    <div class="ic-panel__head"><span class="ic-step">01</span><h2 class="ic-title ic-title--3">Tempel link lagunya.</h2></div>
+    <form id="urlForm" class="ic-row">
+      <div class="ic-grow"><label class="ic-label" for="urlInput">Link YouTube</label><input id="urlInput" class="ic-input" type="url" required placeholder="https://www.youtube.com/watch?v=…"></div>
+      <button class="ic-btn ic-btn--primary">Analisis lagu</button>
+    </form>
+    <p id="urlError" class="ic-error" hidden></p>
+  </section>
+
+  <section id="progressBox" class="ic-panel" hidden>
+    <div class="ic-panel__head"><h2 id="progressTitle" class="ic-title ic-title--3">Menganalisis video.</h2></div>
+    <progress id="progressBar" class="ic-progress"></progress>
+    <p id="progressPhase" class="ic-muted" role="status"></p>
+  </section>
+
+  <section id="reviewBox" class="ic-panel" hidden>
+    <div class="ic-panel__head"><span class="ic-step">02</span><h2 class="ic-title ic-title--3">Periksa liriknya.</h2></div>
+    <p id="videoTitle" class="ic-muted"></p>
+    <p id="lyricsNote" class="ic-note"></p>
+    <audio id="audio" controls preload="metadata"></audio>
+    <label class="ic-label" for="lyricsEditor">Lirik bertimestamp — klik satu baris untuk mendengar dari situ</label>
+    <textarea id="lyricsEditor" class="ic-textarea" spellcheck="false"></textarea>
+    <p id="unmatched" class="ic-muted"></p>
+    <div class="ic-actions" id="syncStart"><span class="ic-muted">Whisper menyelaraskan otomatis bagian yang dipotong (langkah 03). Yang masih meleset: klik barisnya, lalu sinkronkan manual.</span><div class="sync__buttons"><button id="whisperSync" class="ic-btn ic-btn--secondary" title="Whisper mendengarkan potongan yang dipilih di langkah 03 lalu menyelaraskan liriknya">Sync pakai Whisper</button><button id="syncOpen" class="ic-btn ic-btn--secondary">Sinkronkan manual</button></div></div>
+    <details class="ic-details" id="phraseControls">
+      <summary>Koreksi frasa dan kata</summary>
+      <p id="phraseLabel" class="ic-muted"></p>
+      <div class="sync__buttons" aria-label="Frasa acuan dalam potongan"><button id="phraseFirst" class="ic-btn ic-btn--ghost">Awal</button><button id="phraseMiddle" class="ic-btn ic-btn--ghost">Tengah</button><button id="phraseLast" class="ic-btn ic-btn--ghost">Akhir</button></div>
+      <button id="phraseLoop" class="ic-btn ic-btn--secondary">Ulangi frasa</button>
+      <label class="ic-label" for="shift">Geser semua frasa dalam potongan (detik)</label>
+      <div class="ic-row"><input class="ic-input" id="shift" type="number" step="0.05" value="0.10"><button id="applyShift" class="ic-btn ic-btn--secondary">Geser</button></div>
+      <label class="ic-label" for="wordList">Kata dalam frasa</label><select id="wordList" class="ic-input"></select>
+      <label class="ic-label" for="wordTime">Mulai kata di audio (detik)</label>
+      <div class="ic-row"><input class="ic-input" id="wordTime" type="number" min="0" step="0.01"><button id="saveWord" class="ic-btn ic-btn--secondary">Simpan waktu kata</button><button id="accentWord" class="ic-btn ic-btn--secondary">Aksen kata</button></div>
+      <label class="ic-label" for="phraseShot">Kamera frasa</label><select id="phraseShot" class="ic-input"><option value="">Otomatis</option><option>whip</option><option>wide</option><option>zolly</option></select>
+      <p id="reviewStatus" class="ic-muted" role="status"></p>
+    </details>
+    <p id="whisperError" class="ic-error" hidden></p>
+    <div id="syncBox" class="sync" tabindex="-1" hidden>
+      <p class="ic-eyebrow">Sinkron</p>
+      <p class="ic-muted">Tekan <kbd>Spasi</kbd> atau <b>Tandai</b> tepat saat baris di bawah mulai dinyanyikan. <kbd>⌫</kbd> mengulang baris sebelumnya, <kbd>Esc</kbd> selesai.</p>
+      <p id="syncPrev" class="sync__prev"></p>
+      <p id="syncNow" class="sync__now"></p>
+      <p id="syncNext" class="sync__next"></p>
+      <div class="ic-actions"><span id="syncCount" class="ic-muted"></span><div class="sync__buttons"><button id="syncBack" class="ic-btn ic-btn--ghost">Ulangi baris</button><button id="syncDone" class="ic-btn ic-btn--secondary">Selesai</button><button id="syncTap" class="ic-btn ic-btn--primary">Tandai</button></div></div>
+    </div>
+
+    <details id="findBox" class="ic-details">
+      <summary>Lirik salah atau tidak ketemu?</summary>
+      <div class="ic-row">
+        <div class="ic-grow"><label class="ic-label" for="lrcTrack">Judul lagu</label><input id="lrcTrack" class="ic-input"></div>
+        <div class="ic-grow"><label class="ic-label" for="lrcArtist">Artis</label><input id="lrcArtist" class="ic-input"></div>
+        <button id="lrcSearch" class="ic-btn ic-btn--secondary">Cari di LRCLIB</button>
+      </div>
+      <div id="lrcResults" class="results"></div>
+      <label class="ic-label" for="pasteText">Atau tempel liriknya sendiri (polos atau LRC)</label>
+      <textarea id="pasteText" class="ic-textarea" placeholder="Tak pandai ungkapkan&#10;Dalam kata-kata&#10;…"></textarea>
+      <div class="ic-actions"><span class="ic-muted">Lirik tempelan diselaraskan dengan vokal di video.</span><button id="pasteAlign" class="ic-btn ic-btn--secondary">Selaraskan lirik</button></div>
+      <p id="findError" class="ic-error" hidden></p>
+    </details>
+  </section>
+
+  <section id="cutBox" class="ic-panel" hidden>
+    <div class="ic-panel__head"><span class="ic-step">03</span><h2 class="ic-title ic-title--3">Pilih potongan dan judulnya.</h2></div>
+    <div class="cut">
+      <div><label class="ic-label" for="cutStart">Mulai (mm:ss.xx)</label><div class="cut__field"><input id="cutStart" class="ic-input"><button id="cutStartNow" class="ic-btn ic-btn--secondary ic-btn--sm" title="Isi dengan posisi audio sekarang">Posisi audio</button></div></div>
+      <div><label class="ic-label" for="cutEnd">Selesai (mm:ss.xx)</label><div class="cut__field"><input id="cutEnd" class="ic-input"><button id="cutEndNow" class="ic-btn ic-btn--secondary ic-btn--sm" title="Isi dengan posisi audio sekarang">Posisi audio</button></div></div>
+    </div>
+    <details class="ic-details"><summary>Catat waktu koreksi</summary><div class="ic-row">
+      <label>Timing (menit)<input id="timingMinutes" class="ic-input" type="number" min="0" step="0.1"></label>
+      <label>Visual (menit)<input id="visualMinutes" class="ic-input" type="number" min="0" step="0.1"></label>
+    </div></details>
+    <p id="cutInfo" class="ic-muted"></p>
+    <div class="ic-row">
+      <div class="ic-grow"><label class="ic-label" for="songTitle">Judul</label><input id="songTitle" class="ic-input"></div>
+      <div class="ic-grow"><label class="ic-label" for="songArtist">Artis</label><input id="songArtist" class="ic-input"></div>
+    </div>
+    <label class="ic-label" for="songSlug">Alamat (slug)</label><input id="songSlug" class="ic-input" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+    <div class="ic-actions"><span class="ic-muted" id="createHint">AI menulis kode dari lirik di dalam potongan.</span><button id="createBtn" class="ic-btn ic-btn--primary">Buat lagu</button></div>
+    <p id="createError" class="ic-error" hidden></p>
+  </section>
+
+  <section id="doneBox" class="ic-panel done" hidden>
+    <div class="ic-panel__head"><h2 class="ic-title ic-title--3 ic-success">Lagumu sudah jadi.</h2></div>
+    <p id="doneText"></p>
+    <details id="doneProblems" class="ic-details" hidden><summary>Baris yang ditulis ulang otomatis</summary><ul id="doneList" class="ic-muted"></ul></details>
+  </section>
+</main>
+<script type="module" src="new.js"></script>
+</body>
+</html>

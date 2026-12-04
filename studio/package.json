@@ -1,0 +1,13 @@
+{
+  "name": "kinetic-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check-songs.mjs",
+    "previews": "node capture-previews.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.0"
+  }
+}

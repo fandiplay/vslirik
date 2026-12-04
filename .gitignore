@@ -1,1 +1,35 @@
+# ── Rahasia ───────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Dependensi & build cache ──────────────────────────────
+node_modules/
+.work/
+__pycache__/
+*.pyc
+
+# ── Media besar (audio/video tidak disimpan di git) ───────
 *.mp4
+*.mov
+*.mpeg
+*.mp3
+*.wav
+*.m4a
+*.webm
+
+# ── File sementara & arsip ───────────────────────────────
+songs/.tmp-*/
+*.bak
+*.tmp
+*.log
+*.zip
+/image.png
+
+# ── OS / editor ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

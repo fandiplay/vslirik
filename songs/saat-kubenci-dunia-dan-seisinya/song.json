@@ -1,0 +1,13 @@
+{
+  "title": "Saat Kubenci Dunia dan Seisinya",
+  "artist": "for Revenge",
+  "audio": "audio.mp3",
+  "start": 101.86,
+  "duration": 87.77,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://www.youtube.com/watch?v=kVNTvjmcpSc&list=RDkVNTvjmcpSc&start_radio=1",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

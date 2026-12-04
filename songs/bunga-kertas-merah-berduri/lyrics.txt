@@ -1,0 +1,59 @@
+# Bunga Kertas Merah Berduri — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:16.69
+@highlight berduri
+@climax 02:01.37
+
+@cue
+[00:16.69] bukan.hal.mudah();
+[00:18.88]   .untuk.menemukan();
+@cue
+[00:22.69] wanita.seperti(dirimu);
+@cue ac=mencariJarum
+[00:27.14] bagaikan.mencariJarum()
+[00:29.49]   .di.tumpukanJerami();
+@cue
+[00:34.39] indahmu.apik();
+[00:36.27]   .tersembunyi('rapi');
+@cue
+[00:40.33] di.antara(semakBelukar);
+
+@cue impact=0.8
+[00:44.19] engkau.bunga('kertas', 'merah');
+[00:47.54]   .berduri();
+@cue
+[00:53.29] kelopakMayangmu.rapuh();
+[00:56.13]   .berguguran();
+
+@cue
+[01:01.39] tak.ada.bau('kupu');
+[01:03.89]   .ataupun.madu();
+@cue
+[01:06.35] try {
+[01:06.55]   tubuhmu.penuh('taji');
+[01:08.37] } catch { karenaTersakiti(); }
+@cue zolly
+[01:16.67] tapi.pengorbananmu.tegak();
+[01:19.43]   .jadi('peneduh');
+@cue
+[01:25.31] nilaiHargaDirimu.tak('terangka');
+[01:28.17]   .ha('ah-ah-ah-ah');
+
+@cue
+[01:36.79] if (nasib.kita) {
+[01:38.77]   sama();
+[01:39.58] }
+@cue
+[01:39.93] terpenjara.dan.tak('berdaya');
+@cue
+[01:44.99] hanya.doa.yang.kitaPunya();
+
+@cue wide
+[01:53.75] lancangkah.aku.meminta();
+@cue zolly
+[01:57.31] agar(engkau).tak.putusAsa();
+
+@cue impact=1 ac=berbunga
+[02:01.37] tetaplah.berbunga('kertas');
+[02:04.17]   .merah.berduri();
+[02:05.87]

@@ -1,0 +1,34 @@
+# Langit Biru Cinta Searah — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 01:09.99
+@highlight suka
+@climax 01:42.05
+
+@cue
+[01:10.94] langitBiru.cintaSearah("cinta");
+@cue
+[01:14.18] cintaItu.terlahirDiBawah("langit");
+@cue
+[01:17.98] rasaSayang.tumbuh("sayang");
+@cue wide
+[01:21.90] sangMentari.dipelihara();
+
+@cue impact=0.8
+[01:24.36] langitBiru.cintaSearah("cinta");
+@cue
+[01:28.70] bagaiAda.tempat("cerah")
+[01:31.16]   .dalamHati();
+@cue ac=bertemu
+[01:32.64] bisa.bertemu("denganmu");
+
+@cue
+[01:36.34] aku.pun.merasa("bahagia");
+@cue zolly
+[01:39.36] if (kusuka) {
+[01:40.41]   kepada.dirimu();
+[01:41.70] }
+@cue impact=0.9 ac=suka
+[01:42.05] sangat.suka("suka");
+@cue
+[01:45.84] woo.woo.woo();
+[01:50.34]

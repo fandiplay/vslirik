@@ -1,0 +1,9 @@
+{
+  "title": "Aitakatta",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 119.8,
+  "duration": 70.9,
+  "lyrics": "lyrics.txt",
+  "choreography": "choreography.mjs"
+}

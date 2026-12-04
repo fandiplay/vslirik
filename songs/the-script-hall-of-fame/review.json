@@ -1,0 +1,406 @@
+{
+  "lines": [
+    {
+      "time": 21.07,
+      "text": "Yeah, you can be the greatest, you can be the best",
+      "words": [
+        {
+          "text": "Yeah",
+          "start": 21.52,
+          "end": 22.04,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 22.24,
+          "end": 22.3,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 22.3,
+          "end": 22.5,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 22.5,
+          "end": 22.7,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 22.7,
+          "end": 22.88,
+          "source": "whisper"
+        },
+        {
+          "text": "greatest",
+          "start": 22.88,
+          "end": 23.36,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 23.66,
+          "end": 23.74,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 23.74,
+          "end": 23.92,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 23.92,
+          "end": 24.1,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 24.1,
+          "end": 24.28,
+          "source": "whisper"
+        },
+        {
+          "text": "best",
+          "start": 24.28,
+          "end": 24.66,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 24.75,
+      "text": "You can be the King Kong bangin' on your chest",
+      "words": [
+        {
+          "text": "You",
+          "start": 24.66,
+          "end": 25.16,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 25.16,
+          "end": 25.34,
+          "source": "whisper"
+        },
+        {
+          "text": "be",
+          "start": 25.34,
+          "end": 25.5,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 25.5,
+          "end": 25.68,
+          "source": "whisper"
+        },
+        {
+          "text": "King",
+          "start": 25.68,
+          "end": 25.96,
+          "source": "whisper"
+        },
+        {
+          "text": "Kong",
+          "start": 25.96,
+          "end": 26.36,
+          "source": "whisper"
+        },
+        {
+          "text": "bangin",
+          "start": 26.36,
+          "end": 26.7,
+          "source": "estimate"
+        },
+        {
+          "text": "on",
+          "start": 26.7,
+          "end": 27.02,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 27.02,
+          "end": 27.14,
+          "source": "whisper"
+        },
+        {
+          "text": "chest",
+          "start": 27.14,
+          "end": 27.58,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 27.57,
+      "text": "You can beat the world, you can win the war",
+      "words": [
+        {
+          "text": "You",
+          "start": 27.58,
+          "end": 27.96,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 27.96,
+          "end": 28.14,
+          "source": "whisper"
+        },
+        {
+          "text": "beat",
+          "start": 28.14,
+          "end": 28.34,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 28.34,
+          "end": 28.5,
+          "source": "whisper"
+        },
+        {
+          "text": "world",
+          "start": 28.5,
+          "end": 28.96,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 29.2,
+          "end": 29.4,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 29.4,
+          "end": 29.56,
+          "source": "whisper"
+        },
+        {
+          "text": "win",
+          "start": 29.56,
+          "end": 29.78,
+          "source": "estimate"
+        },
+        {
+          "text": "the",
+          "start": 29.78,
+          "end": 29.94,
+          "source": "whisper"
+        },
+        {
+          "text": "war",
+          "start": 29.94,
+          "end": 30.4,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 30.45,
+      "text": "You can talk to God, go banging on his door",
+      "words": [
+        {
+          "text": "You",
+          "start": 30.4,
+          "end": 30.8,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 30.8,
+          "end": 30.98,
+          "source": "whisper"
+        },
+        {
+          "text": "talk",
+          "start": 30.98,
+          "end": 31.2,
+          "source": "whisper"
+        },
+        {
+          "text": "to",
+          "start": 31.2,
+          "end": 31.34,
+          "source": "whisper"
+        },
+        {
+          "text": "God",
+          "start": 31.34,
+          "end": 31.62,
+          "source": "whisper"
+        },
+        {
+          "text": "go",
+          "start": 31.8,
+          "end": 31.94,
+          "source": "whisper"
+        },
+        {
+          "text": "banging",
+          "start": 31.94,
+          "end": 32.36,
+          "source": "whisper"
+        },
+        {
+          "text": "on",
+          "start": 32.36,
+          "end": 32.68,
+          "source": "whisper"
+        },
+        {
+          "text": "his",
+          "start": 32.68,
+          "end": 32.9,
+          "source": "whisper"
+        },
+        {
+          "text": "door",
+          "start": 32.9,
+          "end": 33.2,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 33.21,
+      "text": "You can throw your hands up, you can beat the clock",
+      "words": [
+        {
+          "text": "You",
+          "start": 33.2,
+          "end": 33.64,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 33.64,
+          "end": 33.82,
+          "source": "whisper"
+        },
+        {
+          "text": "throw",
+          "start": 33.82,
+          "end": 34,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 34,
+          "end": 34.2,
+          "source": "whisper"
+        },
+        {
+          "text": "hands",
+          "start": 34.2,
+          "end": 34.62,
+          "source": "whisper"
+        },
+        {
+          "text": "up",
+          "start": 34.62,
+          "end": 34.86,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 34.96,
+          "end": 35.06,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 35.06,
+          "end": 35.24,
+          "source": "whisper"
+        },
+        {
+          "text": "beat",
+          "start": 35.24,
+          "end": 35.42,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 35.42,
+          "end": 35.58,
+          "source": "whisper"
+        },
+        {
+          "text": "clock",
+          "start": 35.58,
+          "end": 35.96,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 35.97,
+      "text": "You can move a mountain, you can break rocks",
+      "words": [
+        {
+          "text": "You",
+          "start": 35.96,
+          "end": 36.46,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 36.46,
+          "end": 36.64,
+          "source": "whisper"
+        },
+        {
+          "text": "move",
+          "start": 36.64,
+          "end": 36.86,
+          "source": "whisper"
+        },
+        {
+          "text": "a",
+          "start": 36.86,
+          "end": 37.06,
+          "source": "whisper"
+        },
+        {
+          "text": "mountain",
+          "start": 37.06,
+          "end": 37.42,
+          "source": "whisper"
+        },
+        {
+          "text": "you",
+          "start": 37.72,
+          "end": 37.84,
+          "source": "whisper"
+        },
+        {
+          "text": "can",
+          "start": 37.84,
+          "end": 38.04,
+          "source": "whisper"
+        },
+        {
+          "text": "break",
+          "start": 38.04,
+          "end": 38.34,
+          "source": "whisper"
+        },
+        {
+          "text": "rocks",
+          "start": 38.34,
+          "end": 38.82,
+          "source": "whisper"
+        }
+      ]
+    }
+  ]
+}

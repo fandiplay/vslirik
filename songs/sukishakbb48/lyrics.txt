@@ -1,0 +1,33 @@
+# 好きish — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:57.69
+@highlight 好きish
+@climax 01:16.36
+
+@cue impact=0.7
+[00:58.68] 好きish.合言葉に("好きish");
+@cue
+[01:01.43] さりげなく.言ってみようか();
+
+@cue zolly
+[01:04.56] 胸.張り裂けそう("好きish");
+@cue
+[01:07.52] try {
+[01:07.72]   聴こえなくていい("好きish");
+@cue
+[01:10.44]   _恋はいつも恥ずかしいもの();
+
+@cue wide impact=0.8
+[01:13.27] ねえ.ねえ.ねえ.ねえ("あなたのことよ");
+
+@cue impact=1
+[01:16.36] 好き好き.好きish("好き好きish");
+@cue
+[01:20.57] One.two.maybe.three();
+
+@cue
+[01:22.24] すれ違っても.知らんぷり("so cool");
+@cue
+[01:25.03] その後で.振り返るけど();
+[01:25.65] }
+[01:25.70]

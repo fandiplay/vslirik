@@ -1,0 +1,13 @@
+{
+  "title": "After Rain",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 43.6,
+  "duration": 35.94,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://www.youtube.com/watch?v=AHPqbcmyQWM&list=RDAHPqbcmyQWM&start_radio=1&pp=ygUQYWZ0ZXIgcmFpbiBqa3Q0OKAHAQ%3D%3D",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

@@ -1,0 +1,27 @@
+# Grand Escape — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 04:41.18
+@highlight 僕
+@climax 05:14.86
+
+@cue
+[04:42.60] _夢に僕らで帆を張って();
+@cue
+[04:46.09] _来るべき日のために夜を超え();
+@cue impact=0.6
+[04:49.56] _いざ期待だけ満タンで();
+@cue
+[04:52.68] _あとはどうにかなるさと("肩を組んだ");
+@cue zolly
+[04:56.57] _怖くないわけない("でも止まんない");
+
+@cue
+[05:01.62] _ピンチの先回りしたって();
+@cue wide
+[05:05.42] _僕らじゃしょうがない();
+
+@cue impact=0.8
+[05:08.37] _僕らの恋が言う("声が言う");
+@cue zolly impact=1
+[05:14.86] _行け("と言う");
+[05:19.36]

@@ -1,0 +1,13 @@
+{
+  "title": "About You",
+  "artist": "The 1975",
+  "audio": "audio.mp3",
+  "start": 44.34,
+  "duration": 201.01,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/tGv7CUutzqU?si=CMowGrC9e5vJkpb3",
+    "lyrics": "lrclib",
+    "code": "plain"
+  }
+}

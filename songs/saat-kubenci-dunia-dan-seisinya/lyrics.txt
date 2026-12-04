@@ -1,0 +1,48 @@
+# Saat Kubenci Dunia dan Seisinya — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 01:41.86
+@highlight kau
+@climax 02:58.35
+
+@cue
+[01:41.86] seperti.dahulu();
+@cue
+[01:49.35] kau.ingatkan();
+[01:50.88]   .saatKuLupa('perihal waktu');
+@cue
+[01:55.79] seperti.dahulu();
+@cue
+[02:03.02] kau.risaukan();
+[02:04.43]   .kabarku('dalam setiap sadarmu');
+
+@cue
+[02:10.26] siapa.yangKelakKan.bertanya();
+@cue wide
+[02:17.17] saat.kuLelah.berduka();
+
+@cue impact=0.7
+[02:23.95] siapa.yangKelakKan.berdoa();
+@cue zolly
+[02:30.86] saat.kubenci.dunia('dan seisinya');
+
+@cue ac=bertanya
+[02:37.70] siapa.yangKelakKan.bertanya();
+[02:39.40] if (kau.jauh) {
+[02:40.25]   kau.memikat('di antara gelap');
+[02:42.00] }
+@cue
+[02:44.47] kau.jauh.benderang();
+[02:46.77]   .diAntara('terang');
+@cue
+[02:49.23] saat.kau.tak("ada");
+@cue
+[02:51.40] siapa.yangKelakKan.berdoa();
+[02:53.37] kau.jauh.memikat('di antara gelap');
+@cue
+[02:56.07] saat.kau.tak("ada");
+@cue wide impact=1
+[02:58.35] saat.kubenci.dunia('dan seisinya');
+[03:01.11] kau.jauh.benderang();
+@cue
+[03:02.92] saat.kau.tak("ada");
+[03:07.42]

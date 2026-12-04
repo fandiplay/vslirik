@@ -1,0 +1,13 @@
+{
+  "title": "Aitakatta (uji)",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 118.5,
+  "duration": 72.04,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://www.youtube.com/watch?v=yuHgG6VzJig",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

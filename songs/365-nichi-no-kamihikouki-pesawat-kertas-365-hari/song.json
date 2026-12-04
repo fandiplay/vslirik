@@ -1,0 +1,13 @@
+{
+  "title": "365 Nichi No Kamihikouki Pesawat Kertas 365 Hari",
+  "artist": "JKT48",
+  "audio": "audio.mp3",
+  "start": 74.44,
+  "duration": 49.73,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://www.youtube.com/watch?v=TpcGLDAmS6w&list=PLAfDHrRexNvuYd4B9q6ZZfeoRfCI_fOfA&index=14",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

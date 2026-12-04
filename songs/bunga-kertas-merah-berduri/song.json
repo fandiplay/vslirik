@@ -1,0 +1,13 @@
+{
+  "title": "Bunga Kertas Merah Berduri",
+  "artist": "Romi Jahat",
+  "audio": "audio.mp3",
+  "start": 16.69,
+  "duration": 109.61,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/tSbTFH8gtXk?si=AEKHp1weIxl8ngfR",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "lines": [
+    {
+      "time": 2.81,
+      "text": "Think about your dumb face all the time",
+      "words": [
+        {
+          "text": "Think",
+          "start": 2.55,
+          "end": 3.31,
+          "source": "whisper"
+        },
+        {
+          "text": "about",
+          "start": 3.31,
+          "end": 3.55,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 3.55,
+          "end": 3.71,
+          "source": "whisper"
+        },
+        {
+          "text": "dumb",
+          "start": 3.71,
+          "end": 3.97,
+          "source": "whisper"
+        },
+        {
+          "text": "face",
+          "start": 3.97,
+          "end": 4.29,
+          "source": "whisper"
+        },
+        {
+          "text": "all",
+          "start": 4.29,
+          "end": 4.57,
+          "source": "whisper"
+        },
+        {
+          "text": "the",
+          "start": 4.57,
+          "end": 4.75,
+          "source": "whisper"
+        },
+        {
+          "text": "time",
+          "start": 4.75,
+          "end": 5.21,
+          "source": "whisper"
+        }
+      ]
+    },
+    {
+      "time": 6.01,
+      "text": "Living in your glass house, I'm outside, uh",
+      "words": [
+        {
+          "text": "Living",
+          "start": 5.21,
+          "end": 5.59,
+          "source": "whisper"
+        },
+        {
+          "text": "in",
+          "start": 5.59,
+          "end": 5.81,
+          "source": "whisper"
+        },
+        {
+          "text": "your",
+          "start": 5.81,
+          "end": 5.93,
+          "source": "whisper"
+        },
+        {
+          "text": "glass",
+          "start": 5.93,
+          "end": 6.23,
+          "source": "whisper"
+        },
+        {
+          "text": "house",
+          "start": 6.23,
+          "end": 6.51,
+          "source": "whisper"
+        },
+        {
+          "text": "I'm",
+          "start": 6.51,
+          "end": 6.85,
+          "source": "whisper"
+        },
+        {
+          "text": "outside",
+          "start": 6.85,
+          "end": 7.23,
+          "source": "whisper"
+        },
+        {
+          "text": "uh",
+          "start": 7.23,
+          "end": 7.23,
+          "source": "estimate"
+        }
+      ]
+    }
+  ]
+}

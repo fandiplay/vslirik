@@ -1,0 +1,78 @@
+# About You — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:44.34
+
+@cue
+[00:44.84] i.know.a("place");
+@cue
+[00:53.68] it.s.somewhere.i.go.when
+[00:55.72]   .iNeedToRememberYour("face");
+@cue
+[01:00.02] we.get.married.in.our("heads");
+@cue
+[01:14.26] something.to.do.while.we.try
+[01:16.78]   .toRecallHowWe("met");
+@cue
+[01:23.16] do.you.think.i.have("forgotten");
+@cue
+[01:28.80] do.you.think.i.have("forgotten");
+@cue
+[01:32.86] do.you.think.i.have("forgotten");
+@cue
+[01:37.88] about("you");
+@cue
+[01:43.24] you.and.i.don.t.let.go
+[01:45.39]   .wereAliveDonTLet("go");
+@cue
+[01:54.26] with.nothing.to.do.i.could.lay
+[01:56.63]   .andJustLookInYour("eyes");
+@cue
+[02:02.25] wait.don.t.let.go.and
+[02:04.45]   .pretendDonTLet("go");
+@cue
+[02:09.98] hold.on.and.hope.that.we.ll
+[02:12.19]   .findOurWayBackInThe("end");
+@cue
+[02:23.30] do.you.think.i.have("forgotten");
+@cue
+[02:27.86] do.you.think.i.have("forgotten");
+@cue
+[02:33.76] do.you.think.i.have("forgotten");
+@cue
+[02:39.42] about("you");
+@cue
+[02:44.51] do.you.think.i.have("forgotten");
+@cue
+[02:49.90] do.you.think.i.have("forgotten");
+@cue
+[02:55.12] do.you.think.i.have("forgotten");
+@cue
+[03:00.42] about("you");
+@cue
+[03:06.32] there.was.something.bout.you.that
+[03:08.13]   .nowICanT("remember");
+@cue
+[03:09.48] it.s.the.same.damn.thing
+[03:11.48]   .thatMadeMyHeart("surrender");
+@cue
+[03:14.36] and.i.miss.you.on.a.train
+[03:16.57]   .iMissYouInThe("morning");
+@cue
+[03:19.48] i.never.know.what.to.think("about");
+@cue
+[03:22.10] i.think.about.you.so.don.t.let("go");
+@cue
+[03:24.10] about.you.so.don.t.let("go");
+@cue
+[03:24.40] do.you.think.i.have("forgotten");
+@cue
+[03:24.70] about.you.don.t.let("go");
+@cue
+[03:25.00] about("you");
+@cue
+[03:29.58] about("you");
+@cue
+[03:33.22] do.you.think.i.have("forgotten");
+@cue
+[03:38.04] about.you.don.t.let("go");
+[03:42.54]

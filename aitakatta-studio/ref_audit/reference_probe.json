@@ -1,0 +1,99 @@
+{
+  "input": "/root/demo-repository/WhatsApp Video 2026-12-03 at 09.33.21.mp4",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "aspect": "1080:1920",
+    "fps": 120,
+    "codec": "h264",
+    "pixFmt": "yuv420p",
+    "colorSpace": "bt709",
+    "durationSec": 41.038
+  },
+  "audio": {
+    "codec": "aac",
+    "sampleRate": 48000,
+    "channels": 2
+  },
+  "pacing": {
+    "detectedCutCount": 0,
+    "avgShotDurationSec": 41.04,
+    "cutTimes": []
+  },
+  "outputs": {
+    "contactSheet": "/root/demo-repository/aitakatta-studio/ref_audit/contact_sheet.jpg",
+    "keyframes": [
+      {
+        "scene": 1,
+        "start": 0,
+        "end": 4.104,
+        "sampleAt": 2.052,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_01_t2.05s.png"
+      },
+      {
+        "scene": 2,
+        "start": 4.104,
+        "end": 8.208,
+        "sampleAt": 6.156,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_02_t6.16s.png"
+      },
+      {
+        "scene": 3,
+        "start": 8.208,
+        "end": 12.311,
+        "sampleAt": 10.259,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_03_t10.26s.png"
+      },
+      {
+        "scene": 4,
+        "start": 12.311,
+        "end": 16.415,
+        "sampleAt": 14.363,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_04_t14.36s.png"
+      },
+      {
+        "scene": 5,
+        "start": 16.415,
+        "end": 20.519,
+        "sampleAt": 18.467,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_05_t18.47s.png"
+      },
+      {
+        "scene": 6,
+        "start": 20.519,
+        "end": 24.623,
+        "sampleAt": 22.571,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_06_t22.57s.png"
+      },
+      {
+        "scene": 7,
+        "start": 24.623,
+        "end": 28.727,
+        "sampleAt": 26.675,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_07_t26.68s.png"
+      },
+      {
+        "scene": 8,
+        "start": 28.727,
+        "end": 32.83,
+        "sampleAt": 30.778,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_08_t30.78s.png"
+      },
+      {
+        "scene": 9,
+        "start": 32.83,
+        "end": 36.934,
+        "sampleAt": 34.882,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_09_t34.88s.png"
+      },
+      {
+        "scene": 10,
+        "start": 36.934,
+        "end": 41.038,
+        "sampleAt": 38.986,
+        "file": "/root/demo-repository/aitakatta-studio/ref_audit/keyframes/scene_10_t38.99s.png"
+      }
+    ],
+    "transitionStrips": []
+  }
+}

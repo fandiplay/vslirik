@@ -1,0 +1,14 @@
+{
+  "title": "The Script - Hall of Fame (Official Video) ft. will.i.am",
+  "artist": "The Script",
+  "audio": "audio.mp3",
+  "start": 53.05,
+  "duration": 99.4,
+  "lyrics": "lyrics.txt",
+  "source": {
+    "youtube": "https://youtu.be/mk48xRzuNvA?si=aIjy1TJwaniZPrzH",
+    "lyrics": "lrclib",
+    "code": "cc/claude-haiku-5-5"
+  },
+  "review": "review.json"
+}

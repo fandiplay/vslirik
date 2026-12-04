@@ -1,0 +1,34 @@
+# Shonichi — lirik-kode; dibuat otomatis, boleh diedit.
+# @cue di atas baris = awal frasa: whip (default) | zolly | wide, impact=0..1, ac=<fungsi> (popup autocomplete).
+@start 00:59.38
+@highlight impian
+@climax 01:26.37
+
+@cue
+[00:59.45] selalu.sainganku
+[01:01.05]   .terlihat.seolah("bersinar");
+
+@cue impact=0.7
+[01:06.27] impian.adaDiTengah("peluh");
+@cue
+[01:09.55] bagai.bunga.mekar("perlahan");
+
+@cue wide
+[01:13.47] try {
+[01:13.67]   usahaKeras.tak.akan("mengkhianati");
+[01:17.57] } catch {
+[01:17.77] }
+@cue
+[01:18.53] impian.adaDiTengah("peluh");
+@cue
+[01:22.73] selalu.menunggu.agar.ia("menguncup");
+
+@cue zolly impact=0.9 ac=harapan
+[01:26.37] suatuHari.pasti.sampai
+[01:28.67]   .harapan("terkabul");
+
+@cue
+[01:32.19] if (lampu.sorot) {
+[01:32.30]   yang.ternyata();
+[01:32.39] }
+[01:32.41]
