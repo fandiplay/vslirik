@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aitakatta.ts</title>
+<style>
+  :root {
+    --kw: #c792ea; --fn: #6cb6ff; --obj: #f47f8f; --method: #5fb3e8;
+    --punc: #c8ccd4; --cmt: #5c6773; --type: #4ec9b0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: -apple-system, "Segoe UI", sans-serif; }
+
+  /* ---------- Stage (full screen or 9:16) ---------- */
+  .stage {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    background: radial-gradient(ellipse at 55% 45%, #0d1626 0%, #070a10 55%, #000 100%);
+    perspective: 1400px; perspective-origin: 50% 45%;
+  }
+  body.vertical .stage { width: min(100vw, calc(100vh * 9 / 16)); }
+
+  .camera {
+    position: absolute; left: 50%; top: 46%;
+    transform-style: preserve-3d; transform-origin: 0 0; will-change: transform;
+  }
+
+  /* ---------- Editor plane ---------- */
+  .plane {
+    position: relative; width: 2600px; padding: 40px 0 160px;
+    background: linear-gradient(180deg, rgba(22,27,38,.92), rgba(13,17,25,.9) 40%, rgba(10,13,20,.0));
+    border-top: 1px solid rgba(255,255,255,.06);
+    -webkit-box-reflect: below -120px linear-gradient(transparent 55%, rgba(255,255,255,.18));
+  }
+  .titlebar { color: #5d6675; font-size: 26px; text-align: right; padding: 0 1200px 26px 0; letter-spacing: .3px; }
+  .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,.05); padding-left: 40px; }
+  .tab { display: flex; align-items: center; gap: 14px; color: #8a93a3; font-size: 28px; padding: 16px 26px; background: rgba(255,255,255,.03); border-top: 2px solid #3b82f6; }
+  .tab .x { color: #555e6c; margin-left: 14px; }
+  .ts { font: 700 17px/1 sans-serif; color: #cfe3ff; background: #3178c6; padding: 4px 6px; border-radius: 3px; }
+  .crumb { color: #8a93a3; font-size: 26px; padding: 16px 40px 34px; display: flex; gap: 14px; align-items: center; }
+  .crumb .f { color: var(--kw); font-style: italic; }
+  .crumb .fname { color: var(--fn); }
+
+  .code { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace; font-size: 66px; line-height: 104px; }
+  .line {
+    position: relative; white-space: pre; padding-left: 150px; min-height: 104px;
+  }
+  .line::before {
+    content: attr(data-n); position: absolute; left: 0; width: 100px; text-align: right;
+    color: #3a4250; font-size: 40px;
+  }
+  .line.active { background: rgba(255,255,255,.035); box-shadow: inset 0 1px rgba(255,255,255,.05), inset 0 -1px rgba(255,255,255,.05); }
+  .line.active::before { color: #8a93a3; }
+  .line { contain: layout style; }
+  .line.active span { text-shadow: 0 0 18px currentColor; }
+  .line .cmt { text-shadow: none; }
+
+  .kw { color: var(--kw); } .fn { color: var(--fn); } .obj { color: var(--obj); }
+  .method { color: var(--method); } .p { color: var(--punc); } .cmt { color: var(--cmt); font-style: italic; }
+  .type { color: var(--type); }
+
+  .caret {
+    display: inline-block; width: 6px; height: 78px; margin-left: 2px; vertical-align: -14px;
+    background: #fff; border-radius: 2px; box-shadow: 0 0 14px #fff, 0 0 40px rgba(160,200,255,.8);
+  }
+
+  /* ---------- Mode ringan (HP): tanpa pantulan, glow & blur ---------- */
+  body.lite .plane { -webkit-box-reflect: none; }
+  body.lite .line.active span { text-shadow: none; }
+  body.lite .caret { box-shadow: 0 0 10px #fff; }
+  body.lite .grain { display: none; }
+
+  /* ---------- Cinematic overlays ---------- */
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 35%, rgba(0,0,0,.55) 70%, #000 100%); }
+  .grain { position: absolute; inset: -10%; pointer-events: none; opacity: .05; will-change: transform; }
+  .glow { position: absolute; width: 60%; height: 50%; left: 30%; top: 20%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(70,120,255,.12), transparent); }
+  .fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+
+  /* ---------- UI ---------- */
+  .ui { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 10; transition: opacity .3s; }
+  body.hide-ui .ui { opacity: 0; pointer-events: none; }
+  button { background: rgba(255,255,255,.08); color: #ddd; border: 1px solid rgba(255,255,255,.12); padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; }
+  button:hover { background: rgba(255,255,255,.16); }
+  button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); color: #444; font-size: 11px; z-index: 10; }
+  body.hide-ui .hint { opacity: 0; }
+  body.render .ui, body.render .hint { display: none; }
+  body.render .stage { width: 100vw; }
+
+  .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20,24,32,.92); color: #ddd;
+    border: 1px solid #2a3140; padding: 8px 14px; border-radius: 8px; font-size: 12px; z-index: 30; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  button.on { background: rgba(37,99,235,.35); border-color: #2563eb; }
+  button.rec { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+  body.recording .ui, body.recording .hint { display: none; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="glow"></div>
+  <div class="camera" id="camera">
+    <div class="plane" id="plane">
+      <div class="titlebar">aitakatta.ts — JKT48</div>
+      <div class="tabs"><div class="tab"><span class="ts">TS</span> aitakatta.ts <span class="x">×</span></div></div>
+      <div class="crumb">src › aitakatta.ts › <span class="f">ƒ</span> <span class="fname">aitakatta</span></div>
+      <div class="code" id="code"></div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+  <div class="grain" id="grain"></div>
+  <div class="fade" id="fade"></div>
+</div>
+
+<div class="ui">
+  <button id="btnRec">⏺ Rekam</button>
+  <button id="btnRatio">⇅ 9:16</button>
+  <button id="btnHide">◐ Hide UI</button>
+  <button id="btnPlay" class="primary">▶ Play</button>
+</div>
+<div class="hint" id="hint">Space: play · V: 9:16 · H: hide UI · ⏺ Rekam: video + audio langsung terunduh · data dari data.js</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* =========================================================
+ *  DATA — lirik, timing & audio diambil dari data.js
+ *  (render-video.js bisa menimpa lewat argumen CLI).
+ * ========================================================= */
+const DATA = window.AITAKATTA || {};
+const DEFAULT_LYRICS = ["baris lirik pertama", "baris lirik kedua", "baris lirik ketiga"];
+
+// Warna string bergantian per baris (oranye, hijau, pink, cyan)
+const STRING_COLORS = ["#f0b75a", "#8bd17c", "#f29ad8", "#7fd6e8"];
+
+const RENDER = !!window.__RENDER__;               // diset oleh render-video.js
+if (RENDER) document.body.classList.add("render", "vertical");
+const toLines = (v) => (Array.isArray(v) ? v : String(v || "").split(/\r?\n/)).map((x) => x.trim());
+let lyrics = (RENDER && window.__LYRICS__) || (DATA.lirik ? toLines(DATA.lirik) : DEFAULT_LYRICS);
+let speed = (RENDER && window.__SPEED__) || Number(DATA.kecepatan) || 70;
+let runId = 0;
+const timingText = DATA.timing || "";
+const audioOffsetText = String(DATA.audioMulai ?? "0");
+function parseLrcTimes(text) {
+  return text.split(/\r?\n/).map((l) => l.trim().match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?/))
+    .filter(Boolean).map((m) => parseTime(m[1]));
+}
+
+/* ---------- Kode yang akan diketik ----------
+ * Format tiap baris lirik (bebas, utamakan estetika):
+ *   Nama(param1, param2) {        -> header function (opsional, baris pertama)
+ *   objek.method("teks")          -> pemanggilan, teks jadi string berwarna
+ *   objek.method_lain("teks")     -> underscore/huruf apa saja boleh
+ *   teks biasa                    -> otomatis jadi  hati.ungkap("teks")
+ *   }                             -> penutup (opsional, ditambah otomatis)
+ *   // komentar                   -> baris komentar
+ *   (baris kosong)                -> jeda / baris kosong
+ *
+ * TIMING (opsional) — tempel timestamp di depan baris, format LRC/mm:ss.xx:
+ *   02:12.82 langkah.lurus("…")    atau   [02:12.82] langkah.lurus("…")
+ *   03:07.88                       -> timestamp tanpa teks = penanda akhir
+ *   @start 02:10.00                -> detik ke-0 video = waktu ini di lagu
+ *                                     (default: timestamp pertama - @lead)
+ *   @lead 2.5                      -> detik intro sebelum baris pertama (default 2.5)
+ *   @jeda 3                        -> tahan di baris terakhir N detik sebelum
+ *                                     kamera mundur ke awal (default 3)
+ *   # catatan                      -> tidak diketik
+ * Timing juga bisa dari file terpisah (render-video.js --timing file.lrc):
+ * timestamp dipasang berurutan ke baris isi (komentar & pemanggilan, termasuk
+ * komentar di atas header), tanpa menghitung header, "}", dan baris kosong.
+ * Timestamp dari tengah lagu otomatis digeser ke awal video.
+ * Tiap baris = token [teks, kelas, warna?], properti .at = detik di video.
+ */
+const RE_TIME = /^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?(?:\s+|$)(.*)$/;
+function parseTime(str) {
+  return str.replace(",", ".").split(":").reduce((acc, v) => acc * 60 + parseFloat(v), 0);
+}
+let TIMING = null;
+// jeda (detik) setelah baris terakhir sebelum kamera mundur ke awal; @jeda di file lirik
+let JEDA = (window.__JEDA__ !== undefined && window.__JEDA__ !== null) ? Number(window.__JEDA__)
+         : (window.AITAKATTA && window.AITAKATTA.jeda !== undefined ? Number(window.AITAKATTA.jeda) : 3);   // { start, end } dalam detik lagu, null = tanpa timing
+const RE_SIG  = /^([\p{L}_$][\p{L}\p{N}_$]*)\s*\((.*)\)\s*\{\s*$/u;
+const RE_CALL = /^([\p{L}_$][\p{L}\p{N}_$]*)\.([\p{L}_$][\p{L}\p{N}_$]*)\s*\(\s*"(.*)"\s*\)\s*;?\s*$/u;
+let FN_NAME = "aitakatta";
+
+function buildScript(rawLines) {
+  const L = [];
+  const lyricIdx = new Set();
+
+  // --- pisahkan directive, catatan (#) & timestamp inline ---
+  let start = null, lead = 2.5, endAt = null;
+  let body = [];
+  for (const raw of rawLines) {
+    const t = raw.trim();
+    if (t.startsWith("#")) continue;                       // catatan, tidak diketik
+    const dir = t.match(/^@(start|lead|jeda)\s+(\S+)/i);
+    if (dir) {
+      const k = dir[1].toLowerCase();
+      if (k === "start") start = parseTime(dir[2]);
+      else if (k === "lead") lead = parseFloat(dir[2]) || 0;
+      else JEDA = Math.max(0, parseFloat(dir[2]) || 0);
+      continue;
+    }
+    const tm = t.match(RE_TIME);
+    if (tm) {
+      if (!tm[2].trim()) { endAt = parseTime(tm[1]); continue; }   // penanda akhir
+      body.push({ text: tm[2].trim(), song: parseTime(tm[1]) });
+    } else body.push({ text: t });
+  }
+  while (body.length && !body[0].text) body.shift();
+  while (body.length && !body[body.length - 1].text) body.pop();
+  if (body.length && body[body.length - 1].text === "}") body.pop();
+  while (body.length && !body[body.length - 1].text) body.pop();
+
+  // header function (boleh didahului baris komentar)
+  const sigIdx = body.findIndex((b) => RE_SIG.test(b.text));
+  const pre = sigIdx > 0 ? body.slice(0, sigIdx) : [];
+  const sigLine = sigIdx >= 0 ? body[sigIdx] : null;
+  const inner = sigIdx >= 0 ? body.slice(sigIdx + 1) : body;
+  const sig = sigLine ? sigLine.text.match(RE_SIG) : [null, "aitakatta", "hati"];
+  FN_NAME = sig[1];
+
+  // baris "isi" = komentar / pemanggilan / teks; dapat timing berurutan dari
+  // window.__TIMES__ (file timing terpisah) kalau tidak ada timestamp inline
+  const content = [...pre, ...inner].filter((b) => b.text);
+  const ext = Array.isArray(window.__TIMES__) ? window.__TIMES__ : parseLrcTimes(timingText);
+  if (!content.some((b) => b.song !== undefined) && ext.length) {
+    content.forEach((b, i) => { if (i < ext.length) b.song = ext[i]; });
+    if (ext.length > content.length && endAt === null) endAt = ext[content.length];
+  }
+
+  const songTimes = [sigLine, ...content].filter((b) => b && b.song !== undefined).map((b) => b.song);
+  if (songTimes.length) {
+    const first = Math.min(...songTimes);
+    if (start === null) start = Math.max(0, first - lead);
+    if (endAt === null) endAt = Math.max(...songTimes) + 5;      // tahan 5 dtk setelah baris terakhir
+    TIMING = { start, end: endAt };
+  } else TIMING = null;
+  const toVideo = (song) => (song === undefined || !TIMING ? undefined : song - TIMING.start);
+
+  let n = 0;
+  const pushContent = ({ text, song }, indent) => {
+    if (!text) { L.push([]); return; }
+    let line;
+    if (text.startsWith("//")) line = [[indent, "p"], [text, "cmt"]];
+    else {
+      const m = text.match(RE_CALL);
+      const [obj, method, str] = m ? [m[1], m[2], m[3]] : ["hati", "ungkap", text.replace(/"/g, '\\"')];
+      line = [[indent, "p"], [obj, "obj"], [".", "p"], [method, "method"], ["(", "p"],
+              ['"' + str + '"', "str", STRING_COLORS[n++ % STRING_COLORS.length]], [")", "p"]];
+    }
+    line.at = toVideo(song);
+    lyricIdx.add(L.length);
+    L.push(line);
+  };
+
+  if (pre.length) pre.forEach((b) => pushContent(b, ""));
+  else L.push([["// " + FN_NAME + ".ts", "cmt"]]);
+  if (!pre.length || pre[pre.length - 1].text) L.push([]);
+  const head = [[sig[1], "fn"], ["(", "p"]];
+  sig[2].split(",").map((x) => x.trim()).filter(Boolean).forEach((param, i) => {
+    if (i) head.push([", ", "p"]);
+    head.push([param, "obj"]);
+  });
+  head.push([") {", "p"]);
+  head.at = sigLine ? toVideo(sigLine.song) : undefined;
+  L.push(head);
+  inner.forEach((b) => pushContent(b, "  "));
+  L.push([["}", "p"]]);
+  L.lyricIdx = lyricIdx;
+  L.endAt = TIMING ? toVideo(TIMING.end) : undefined;
+  return L;
+}
+
+/* ---------- Kamera sinematik (lerp + drift) ---------- */
+const camera = document.getElementById("camera");
+const plane = document.getElementById("plane");
+const codeEl = document.getElementById("code");
+const cam = { x: 900, y: 300, s: 0.55, rx: 24, ry: -26, rz: -7 };
+const target = { ...cam };
+let caret = null;
+let followCaret = true;
+let lastKey = -1e9;
+const fadeEl = document.getElementById("fade");
+const audio = new Audio();
+audio.preload = "auto";
+const grainEl = document.getElementById("grain");
+// Mode ringan otomatis di HP; paksa lewat ?lite / ?hq
+const qs = new URLSearchParams(location.search);
+const LITE = !window.__RENDER__ && (qs.has("lite") || (!qs.has("hq") &&
+  (matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 700)));
+if (LITE) document.body.classList.add("lite");
+(() => {   // noise digambar sekali ke canvas (jauh lebih ringan dari SVG feTurbulence)
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d"), img = x.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  grainEl.style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+let fadeVal = 1, fadeTarget = 1, lastT = null;
+
+function tick(t) {
+  if (followCaret && caret && caret.isConnected) {
+    // caret sedikit ke kiri dari tengah agar ada ruang untuk teks berikutnya
+    const stageW = document.getElementById("stage").clientWidth;
+    target.x = caret.offsetLeft + caret.offsetParent.offsetLeft - (stageW * 0.18) / cam.s;
+    target.y = caret.offsetTop + caret.offsetParent.offsetTop + 50;
+  }
+  const dt = lastT === null ? 0.016 : Math.min(0.1, (t - lastT) / 1000);
+  lastT = t;
+  const k = 1 - Math.exp(-dt * 3.4);
+  for (const key in cam) cam[key] += (target[key] - cam[key]) * k;
+  const time = t / 1000;
+  // depth of field per baris
+  const kl = 1 - Math.exp(-dt * 5);
+  for (const el of codeEl.children) {
+    el._b += (el._tb - el._b) * kl; el._o += (el._to - el._o) * kl;
+    // tulis style hanya kalau berubah cukup jauh (hindari raster ulang tiap frame)
+    const o = Math.round(el._o * 50) / 50;
+    if (o !== el._wo) { el._wo = o; el.style.opacity = o; }
+    if (!LITE) {
+      const b = Math.round(el._b * 2) / 2;            // langkah 0.5px
+      if (b !== el._wb) { el._wb = b; el.style.filter = b <= 0 ? "none" : `blur(${b}px)`; }
+    }
+  }
+  // fade hitam
+  fadeVal += (fadeTarget - fadeVal) * (1 - Math.exp(-dt * 2.6));
+  const fv = Math.round(fadeVal * 100) / 100;
+  if (fv !== fadeEl._v) { fadeEl._v = fv; fadeEl.style.opacity = fv; }
+  if (!audio.paused) audio.volume = Math.max(0, Math.min(1, 1 - fadeVal));   // fade in/out audio
+  // kursor: nyala saat mengetik, berkedip saat diam
+  if (caret) caret.style.opacity = (t - lastKey < 500 || Math.floor(t / 530) % 2 === 0) ? 1 : 0;
+  // film grain
+  const g = Math.floor(time * 12);
+  if (!LITE && g !== grainEl._g) grainEl._g = g, grainEl.style.transform = `translate(${((g * 37) % 7) - 3}%, ${((g * 53) % 7) - 3}%)`;
+  const drx = Math.sin(time * 0.35) * 1.6, dry = Math.cos(time * 0.27) * 2.2, drz = Math.sin(time * 0.21) * 0.8;
+  camera.style.transform =
+    `scale(${cam.s}) rotateX(${cam.rx + drx}deg) rotateY(${cam.ry + dry}deg) rotateZ(${cam.rz + drz}deg) translate3d(${-cam.x}px, ${-cam.y}px, 0)`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Depth of field: baris jauh dari baris aktif makin blur ---------- */
+function focusLine(idx) {
+  [...codeEl.children].forEach((el, i) => {
+    const d = Math.abs(i - idx);
+    el._tb = d === 0 ? 0 : Math.min(8, d * 1.9 - 0.6);
+    el._to = d === 0 ? 1 : LITE ? Math.max(0.12, 0.6 - d * 0.16) : Math.max(0.25, 0.85 - d * 0.14);
+    el.classList.toggle("active", d === 0);
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ---------- Main sequence ---------- */
+async function play() {
+  const my = ++runId;
+  const alive = () => my === runId;
+  window.__done = false;
+
+  // Lirik & timing diparse dulu supaya tahu bagian lagu yang harus diputar
+  const script = buildScript(lyrics);
+  window.__SONG_START__ = TIMING ? TIMING.start : null;   // dipakai render-video.js untuk potong audio
+
+  // Audio: auto-cut mulai dari @start (atau timestamp pertama - @lead)
+  let useAudio = !RENDER && !!audio.src && !audio.error;
+  const seek = Math.max(0, (TIMING ? TIMING.start : 0) - parseTime(audioOffsetText || "0"));
+  audio.pause();
+  if (useAudio) {
+    audio.volume = 0;
+    useAudio = await seekAudio(seek);
+    if (!alive()) return;
+    if (useAudio) {
+      try { await audio.play(); }
+      catch (_) { useAudio = false; toast("Ketuk ▶ Play supaya audio boleh diputar browser"); }
+    }
+  }
+  const audioOn = () => useAudio && !audio.paused && alive();
+  const playStart = performance.now();
+
+  codeEl.innerHTML = "";
+  codeEl.classList.add("typing");
+  followCaret = true;
+  const zoom = Math.min(0.95, Math.max(0.5, document.getElementById("stage").clientWidth / 900));
+  Object.assign(target, { s: zoom, rx: 20, ry: -24, rz: -7 });
+  Object.assign(cam, { s: 0.6, rx: 30, ry: -34, rz: -10 });
+  fadeVal = fadeTarget = 1;
+  await sleep(300); if (!alive()) return;
+  fadeTarget = 0;
+
+  caret = document.createElement("span");
+  caret.className = "caret";
+
+  const t0 = playStart;
+  // detik video — kalau audio jalan, jam-nya ikut audio supaya tetap sinkron
+  const now = () => (audioOn() ? audio.currentTime - seek : (performance.now() - t0) / 1000);
+  // waktu mulai berikutnya (untuk baris tanpa timestamp & batas kecepatan)
+  const nextAt = (i) => { for (let j = i + 1; j < script.length; j++) if (script[j].at !== undefined) return script[j].at; return script.endAt; };
+  document.querySelector(".crumb .fname").textContent = FN_NAME;
+  document.querySelector(".crumb").firstChild.textContent = "src › " + FN_NAME + ".ts › ";
+  document.querySelector(".tab").childNodes[2].textContent = " " + FN_NAME + ".ts ";
+  for (let li = 0; li < script.length; li++) {
+    const lineEl = document.createElement("div");
+    lineEl.className = "line";
+    lineEl.dataset.n = li + 1;
+    lineEl._b = 6; lineEl._o = 0; lineEl._tb = 0; lineEl._to = 1;
+    codeEl.appendChild(lineEl);
+    lineEl.appendChild(caret);
+    const line = script[li];
+    const chars = line.reduce((a, [t]) => a + t.trimStart().length, 0);
+    let spd = speed;
+    if (TIMING) {
+      if (line.at !== undefined && line.at > now()) await sleep((line.at - now()) * 1000);
+      if (!alive()) return;
+      focusLine(li);
+      // ketik secepat perlu supaya selesai sebelum baris bertimestamp berikutnya
+      const next = nextAt(li);
+      if (next !== undefined && chars) {
+        const budget = (next - now()) * (line.at !== undefined ? 0.7 : 0.5) * 1000;
+        spd = Math.max(12, Math.min(speed, budget / (chars * 1.35)));
+      }
+    } else {
+      focusLine(li);
+      await sleep(li === 0 ? 900 : 380); if (!alive()) return;
+    }
+
+    for (const [text, cls, color] of line) {
+      const span = document.createElement("span");
+      span.className = cls;
+      if (color) span.style.color = color;
+      lineEl.insertBefore(span, caret);
+      const indent = text.match(/^ */)[0];       // indentasi muncul instan (auto-indent)
+      span.textContent = indent;
+      for (const ch of text.slice(indent.length)) {
+        if (!alive()) return;
+        span.textContent += ch;
+        lastKey = performance.now();
+        let d = spd * (0.6 + Math.random() * 0.9);
+        if (ch === " ") d += spd * 0.25;
+        if (ch === '"') d += spd * 0.5;
+        await sleep(d);
+      }
+    }
+    // jeda setelah baris lirik agar terasa "dinyanyikan"
+    const isLyric = script.lyricIdx.has(li);
+    codeEl.classList.remove("typing");
+    if (!TIMING) await sleep(isLyric ? 1100 : 500);
+    else if (line.at === undefined) await sleep(150);
+    if (!alive()) return;
+    codeEl.classList.add("typing");
+  }
+  codeEl.classList.remove("typing");
+
+  // Outro: kamera mundur, tampilkan seluruh function
+  if (script.endAt !== undefined && script.endAt > now()) await sleep((script.endAt - now()) * 1000);
+  else await sleep(1200);
+  if (!alive()) return;
+  await sleep(JEDA * 1000);   // jeda dulu, jangan langsung balik ke awal lirik
+  if (!alive()) return;
+  followCaret = false;
+  [...codeEl.children].forEach((el) => { el._tb = 0; el._to = 1; el.classList.remove("active"); });
+  Object.assign(target, {
+    x: plane.offsetWidth * 0.32,
+    y: codeEl.offsetTop + codeEl.offsetHeight / 2,
+    s: Math.min(0.55, (window.innerHeight * 0.75) / (codeEl.offsetHeight + 300)),
+    rx: 14, ry: -16, rz: -4,
+  });
+  await sleep(5000); if (!alive()) return;
+  fadeTarget = 1;
+  await sleep(2000); if (!alive()) return;
+  audio.pause();
+  window.__done = true;
+}
+
+/* ---------- UI ---------- */
+document.getElementById("btnPlay").onclick = play;
+
+/* ---------- Audio dari data.js (path relatif ke halaman ini) ---------- */
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+let audioOk = false;   // true setelah metadata audio berhasil dimuat
+// Seek dengan batas waktu: kalau audio gagal/lemot, animasi tetap jalan tanpa audio
+function seekAudio(t) {
+  return new Promise((res) => {
+    const done = (ok) => { clearTimeout(to); res(ok); };
+    const to = setTimeout(() => done(false), 4000);
+    const go = () => {
+      if (Math.abs(audio.currentTime - t) < 0.01) return done(true);
+      audio.addEventListener("seeked", () => done(true), { once: true });
+      audio.currentTime = t;
+    };
+    if (audio.error) return done(false);
+    if (audio.readyState >= 1) go();
+    else {
+      audio.addEventListener("loadedmetadata", go, { once: true });
+      audio.addEventListener("error", () => done(false), { once: true });
+    }
+  });
+}
+if (!RENDER && DATA.audio) {
+  audio.addEventListener("loadedmetadata", () => (audioOk = true), { once: true });
+  audio.addEventListener("error", () => {
+    audioOk = false;
+    toast("Audio \"" + DATA.audio + "\" tidak ditemukan — cek path di data.js");
+  }, { once: true });
+  audio.src = DATA.audio;
+}
+
+/* ---------- Rekam: video stage + audio, langsung jadi file ---------- */
+let audioCtx, audioDest;
+async function record() {
+  if (!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) return toast("Browser ini belum mendukung rekam — pakai Chrome/Edge desktop");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 60 }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include",
+    });
+  } catch (_) { return toast("Rekam dibatalkan"); }
+  const [vt] = stream.getVideoTracks();
+  // Crop ke area stage saja (Chrome: Region Capture)
+  try { if (window.CropTarget && vt.cropTo) await vt.cropTo(await CropTarget.fromElement(document.getElementById("stage"))); } catch (_) {}
+  const tracks = [vt];
+  if (audio.src) {
+    if (!audioCtx) {
+      audioCtx = new AudioContext();
+      const src = audioCtx.createMediaElementSource(audio);
+      audioDest = audioCtx.createMediaStreamDestination();
+      src.connect(audioCtx.destination); src.connect(audioDest);
+    }
+    await audioCtx.resume();
+    tracks.push(...audioDest.stream.getAudioTracks());
+  }
+  const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
+    .find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 12e6 });
+  const chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const stopped = new Promise((r) => (rec.onstop = r));
+
+  document.body.classList.add("recording");
+  await sleep(600);                       // beri waktu UI hilang dari frame
+  rec.start(250);
+  const myRun = runId + 1;
+  await play();
+  if (runId === myRun && window.__done) await sleep(300);
+  rec.stop(); await stopped;
+  stream.getTracks().forEach((t) => t.stop());
+  document.body.classList.remove("recording");
+
+  const ext = (rec.mimeType || mime).includes("mp4") ? "mp4" : "webm";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || mime }));
+  a.download = (FN_NAME || "aitakatta") + "." + ext;
+  a.click();
+  toast("Tersimpan: " + a.download);
+}
+document.getElementById("btnRec").onclick = record;
+document.getElementById("btnRatio").onclick = () => document.body.classList.toggle("vertical");
+document.getElementById("btnHide").onclick = () => document.body.classList.toggle("hide-ui");
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); play(); }
+  else if (e.key === "v") document.body.classList.toggle("vertical");
+  else if (e.key === "h") document.body.classList.toggle("hide-ui");
+  else if (e.key === "Escape" && document.body.classList.contains("recording")) runId++;
+});
+
+play();
+</script>
+</body>
+</html>

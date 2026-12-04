@@ -19,7 +19,7 @@ browser-render/             bundle encoder MP4 di browser (Mediabunny + AAC WASM
 vscode-kinetic-typography/  skill AI asal (Claude Code / Antigravity / Cursor / Codex)
 aitakatta-studio/           arsip riset referensi Aitakatta (REFERENCE_DNA, audit visual)
 docs/                       catatan & pertimbangan desain
-legacy/                     renderer Playwright lama (render-video.js), tidak dipakai lagi
+legacy/                     versi single-page lama (aitakatta.html + data.js + render-video.js)
 aitakatta.html              redirect ke studio/player.html?song=aitakatta
 ```
 

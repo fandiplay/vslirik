@@ -1,24 +1,20 @@
 #!/usr/bin/env node
 /**
- * Render aitakatta.html jadi video MP4 vertikal (1080x1920, 30fps).
+ * Render aitakatta.html jadi video MP4 vertikal (1080x1920, 30fps) + audio.
  *
- *   node render-video.js [lyrics.txt] [output.mp4] [--speed 70] [--fps 30]
- *                        [--audio lagu.mp3] [--audio-offset 0] [--timing timing.lrc]
+ *   node render-video.js [output.mp4]
  *
- * - --jeda         : detik tahan di baris terakhir sebelum kamera mundur (default 3,
- *                    atau @jeda di file lirik).
- * - --timing       : file LRC ([mm:ss.xx] teks). Timestamp dipasang berurutan ke
- *                    baris isi lirik (komentar & pemanggilan), teksnya diabaikan.
- * - --audio        : gabungkan audio. Kalau lirik pakai timestamp, audio otomatis
- *                    dipotong mulai dari @start (atau timestamp pertama - @lead).
- * - --audio-offset : kalau file audio SUDAH dipotong, isi waktu lagu (mm:ss.xx
- *                    atau detik) yang jadi detik ke-0 file audio itu. Default 0.
+ * Semua data (lirik, timing, audio, kecepatan, jeda) diambil dari data.js.
+ * Opsi di bawah hanya untuk menimpa data.js kalau perlu:
+ *   --lirik file.txt     lirik dari file lain
+ *   --timing file.lrc    timing dari file LRC lain
+ *   --audio lagu.mp3     file audio lain   (--no-audio = tanpa audio)
+ *   --audio-offset X     waktu lagu di detik ke-0 file audio (kalau sudah dipotong)
+ *   --speed 70 --jeda 3 --fps 30
  *
- * - lyrics.txt : satu baris = satu baris lirik (default: lyrics.txt, fallback lyrics.example.txt)
- * - Butuh: playwright (Chromium) + ffmpeg di PATH.
- *
- * Waktu di halaman dikendalikan penuh (page.clock), jadi tiap frame direkam
- * dengan timing yang presisi — hasil video mulus walau render-nya lambat.
+ * Audio otomatis dipotong mulai @start (atau timestamp pertama - @lead) dan
+ * di-fade out di akhir. Butuh: playwright (Chromium) + ffmpeg di PATH.
+ * Waktu di halaman dikendalikan penuh (page.clock), jadi tiap frame presisi.
  */
 const fs = require("fs");
 const path = require("path");
@@ -33,30 +29,24 @@ const opt = (name, def) => {
   args.splice(i, 2);
   return v;
 };
-const speed = Number(opt("--speed", 70));
-const fps = Number(opt("--fps", 30));
-const audio = opt("--audio", null);
+const flag = (name) => { const i = args.indexOf(name); if (i === -1) return false; args.splice(i, 1); return true; };
 const toSec = (v) => String(v).replace(",", ".").split(":").reduce((a, x) => a * 60 + parseFloat(x), 0);
-const audioOffset = toSec(opt("--audio-offset", 0));
-const timingFile = opt("--timing", null);
-const jeda = opt("--jeda", null);
-const times = timingFile
-  ? fs.readFileSync(timingFile, "utf8").split(/\r?\n/)
-      .map((l) => l.trim().match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?/))
-      .filter(Boolean).map((m) => toSec(m[1]))
-  : null;
-if (timingFile) console.log(`⏱  ${times.length} timestamp dari ${timingFile}`);
-let lyricsFile = args[0] || "lyrics.example.txt";
-const outFile = args[1] || "aitakatta.mp4";
+const readLines = (f) => fs.readFileSync(f, "utf8").split(/\r?\n/).map((s) => s.trim());
 
-if (!fs.existsSync(lyricsFile)) {
-  const fallback = path.join(__dirname, "lyrics.example.txt");
-  console.warn(`! ${lyricsFile} tidak ditemukan, pakai ${path.basename(fallback)}`);
-  lyricsFile = fallback;
-}
-const lyrics = fs.readFileSync(lyricsFile, "utf8").split(/\r?\n/).map((s) => s.trim());
-while (lyrics.length && !lyrics[lyrics.length - 1]) lyrics.pop();
-if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
+const speed = opt("--speed", null);
+const fps = Number(opt("--fps", 30));
+const jeda = opt("--jeda", null);
+const noAudio = flag("--no-audio");
+let audio = opt("--audio", null);
+let audioOffsetArg = opt("--audio-offset", null);
+const lyricsFile = opt("--lirik", args[0] && !/\.(mp4|mov|webm)$/i.test(args[0]) ? args.shift() : null); // kompatibel: argumen lama [lyrics.txt]
+const timingFile = opt("--timing", null);
+const outFile = args[0] || "aitakatta.mp4";
+
+const lyrics = lyricsFile ? readLines(lyricsFile) : null;
+const times = timingFile
+  ? readLines(timingFile).map((l) => l.match(/^\[?((?:\d+:)?\d+:\d+(?:[.,]\d+)?)\]?/)).filter(Boolean).map((m) => toSec(m[1]))
+  : null;
 
 (async () => {
   const browser = await chromium.launch();
@@ -69,9 +59,19 @@ if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
     window.__TIMES__ = times;
     window.__LYRICS__ = lyrics;
     window.__SPEED__ = speed;
-  }, { lyrics, speed, times, jeda: jeda === null ? null : Number(jeda) });
+  }, { lyrics, speed: speed === null ? null : Number(speed), times, jeda: jeda === null ? null : Number(jeda) });
   await page.goto("file://" + path.join(__dirname, "aitakatta.html"));
   await page.evaluate(() => document.fonts.ready);
+
+  // data.js
+  const data = await page.evaluate(() => window.AITAKATTA || null);
+  if (!data && !lyrics) console.warn("! data.js tidak ditemukan / kosong, pakai lirik contoh");
+  console.log(`📄 lirik: ${lyricsFile || "data.js"} · timing: ${timingFile || (data && data.timing ? "data.js" : "-")}`);
+  if (!audio && !noAudio && data && data.audio) audio = path.resolve(__dirname, data.audio);
+  if (noAudio) audio = null;
+  if (audio && !fs.existsSync(audio)) { console.warn(`! audio ${audio} tidak ada, render tanpa audio`); audio = null; }
+  const audioOffset = toSec(audioOffsetArg ?? (data && data.audioMulai) ?? 0);
+  if (audio) console.log(`♪ audio: ${path.relative(process.cwd(), audio)}`);
 
   const ff = spawn("ffmpeg", [
     "-y", "-loglevel", "error",
@@ -109,5 +109,5 @@ if (!lyrics.some(Boolean)) throw new Error("File lirik kosong");
     fs.unlinkSync(tmp);
     console.log(`\n♪ audio digabung mulai dari ${seek.toFixed(2)} detik di file audio`);
   }
-  console.log(`\n✓ ${outFile} — ${(frame / fps).toFixed(1)} detik, ${lyrics.filter(Boolean).length} baris`);
+  console.log(`\n✓ ${outFile} — ${(frame / fps).toFixed(1)} detik`);
 })().catch((e) => { console.error(e); process.exit(1); });
