@@ -342,7 +342,7 @@ export class Imports {
       const envelopes = await computeEnvelopes(track, start, duration, { ffmpeg: this.ffmpeg });
       await writeFile(path.join(tmp, 'envelopes.json'), JSON.stringify(envelopes));
 
-      item.phase = this.ai?.key ? `AI menulis kode (${this.ai.model})` : 'menulis kode';
+      item.phase = this.ai?.key && this.ai?.url && this.ai?.model ? `AI menulis kode (${this.ai.model})` : 'AI tidak dikonfigurasi · memakai kode fallback';
       const code = await lyricsToCode(inside, this.ai, { title, artist });
       const after = i => lines.find(l => l.time > inside[i].time)?.time ?? start + duration;
       const nextTimes = inside.map((_, i) => Math.min(after(i), start + duration));
