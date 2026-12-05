@@ -110,6 +110,9 @@ import { wordTimeline } from './word-timing.js';
     }
     $('createBtn').disabled = busy;
     $('whisperSync').disabled = busy;
+    if ($('createHint')) $('createHint').textContent = item.aiConfigured
+      ? `AI aktif${item.aiModel ? ` · ${item.aiModel}` : ''}: AI akan menyusun kode, highlight, dan arahan kamera.`
+      : 'AI belum aktif: isi LYRIC_AI_URL, LYRIC_AI_KEY, dan LYRIC_AI_MODEL di .env server. Tanpa itu hasil hanya kode fallback sederhana.';
     err('whisperError', item.syncError);
     if (item.status === 'error' && !item.lyrics) { err(item.source === 'local' ? 'localError' : 'urlError', item.error); show(item.source === 'local' ? 'localBox' : 'urlBox'); return; }
     if (!item.lyrics) return;
@@ -152,7 +155,7 @@ import { wordTimeline } from './word-timing.js';
       const link = `player.html?song=${encodeURIComponent(item.song.slug)}`;
       $('doneText').innerHTML = '';
       const a = document.createElement('a'); a.href = link; a.className = 'ic-btn ic-btn--primary'; a.textContent = `Putar ${item.song.title}`;
-      const by = Object.assign(document.createElement('p'), { className: 'ic-muted', textContent: `Kode ditulis oleh ${item.song.code}. File ada di songs/${item.song.slug}/.` });
+      const by = Object.assign(document.createElement('p'), { className: 'ic-muted', textContent: `${item.song.code === 'plain' ? 'Kode fallback sederhana (AI tidak berhasil dipakai).' : `Kode dibuat oleh AI ${item.song.code}.`} File ada di songs/${item.song.slug}/.` });
       $('doneText').append(a, by);
       show('doneProblems', item.song.problems?.length > 0);
       $('doneList').replaceChildren(...(item.song.problems || []).map(p => Object.assign(document.createElement('li'), { textContent: p })));
