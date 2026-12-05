@@ -176,7 +176,7 @@ async function readCompletion(response) {
 }
 
 async function ask(ai, messages) {
-  const response = await (ai.fetch ?? fetch)(`${ai.url.replace(/\/$/, '')}/chat/completions`, {
+  const response = await (ai.fetch ?? fetch)(`${ai.url.replace(/\/$/, '').replace(/\/chat\/completions$/i, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ai.key}` },
     body: JSON.stringify({ model: ai.model, stream: false, max_tokens: 8000, temperature: 0.6, messages }),
@@ -203,9 +203,10 @@ export async function guessSong(ai, { title, channel, heard }) {
  * @returns {Promise<{rows:string[][], sections:boolean[], engine:string, problems:string[]}>}
  */
 export async function lyricsToCode(lines, ai, { title = '', artist = '' } = {}) {
-  if (!ai?.key) {
+  if (!ai?.key || !ai?.url || !ai?.model) {
+    const missing = [!ai?.url && 'LYRIC_AI_URL', !ai?.key && 'LYRIC_AI_KEY', !ai?.model && 'LYRIC_AI_MODEL'].filter(Boolean);
     const r = checkCode(lines, { lines: [] });
-    return { ...r, sections: lines.map(() => false), engine: 'plain', problems: [], direction: checkDirection(lines, null, r.rows) };
+    return { ...r, sections: lines.map(() => false), engine: 'plain', problems: [`AI belum dikonfigurasi: ${missing.join(', ')}. Isi variabel ini di .env lalu restart server.`], direction: checkDirection(lines, null, r.rows) };
   }
   const list = lines.map((l, i) => ({ i, lirik: l.text }));
   const messages = [
