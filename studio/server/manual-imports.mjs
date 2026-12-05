@@ -22,6 +22,10 @@ function probe(bin, file) {
 }
 
 export class ManualImports extends Imports {
+  view(item) {
+    return { ...super.view(item), aiConfigured: Boolean(this.ai?.key && this.ai?.url && this.ai?.model), aiModel: this.ai?.model || null };
+  }
+
   async startLocal({ filename, buffer }) {
     if (!Buffer.isBuffer(buffer) || !buffer.length || buffer.length > MAX_BYTES) {
       throw Object.assign(new Error('Audio kosong atau melebihi batas 80 MB.'), { status: 413 });
